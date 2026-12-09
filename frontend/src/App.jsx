@@ -2255,7 +2255,7 @@ export default function App() {
             <button onClick={()=>setMenuOpen(true)} aria-label="תפריט" style={{background:"none",border:"none",borderRadius:12,cursor:"pointer",width:44,height:44,color:C.ink,display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name="menu" size={24}/></button>
           </div>
           <button onClick={()=>{clearFilters();goTab("search");}} aria-label="ספרייה שכונתית, לדף הבית" style={{display:"flex",alignItems:"center",gap:8,background:"none",border:"none",cursor:"pointer",padding:"6px 0",color:C.ink}}>
-            <img src="/img/logo-shelf.png" alt="" width="46" height="33" style={{flexShrink:0,objectFit:"contain"}}/>
+            <img src="/img/logo-shelf.png?v=2" alt="" width="40" height="37" style={{flexShrink:0,objectFit:"contain"}}/>
             <span style={{display:"flex",flexDirection:"column",alignItems:"center",lineHeight:1}}>
               <span className="hdr-title" style={{fontFamily:HEAD,fontSize:20,fontWeight:700,whiteSpace:"nowrap"}}>ספרייה שכונתית</span>
               <span className="byline" dir="ltr">by Pageturner</span>
@@ -2270,7 +2270,7 @@ export default function App() {
         {/* מחשב */}
         <div className="wrap only-d" style={{minHeight:72,alignItems:"center",justifyContent:"space-between",gap:16}}>
           <button onClick={()=>{clearFilters();goTab("search");}} aria-label="ספרייה שכונתית, לדף הבית" style={{display:"flex",alignItems:"center",gap:10,background:"none",border:"none",cursor:"pointer",padding:"6px 0",color:C.ink}}>
-            <img src="/img/logo-shelf.png" alt="" width="54" height="38" style={{flexShrink:0,objectFit:"contain"}}/>
+            <img src="/img/logo-shelf.png?v=2" alt="" width="46" height="42" style={{flexShrink:0,objectFit:"contain"}}/>
             <span style={{display:"flex",flexDirection:"column",alignItems:"center",lineHeight:1}}>
               <span style={{fontFamily:HEAD,fontSize:23,fontWeight:700,whiteSpace:"nowrap"}}>ספרייה שכונתית</span>
               <span className="byline" dir="ltr">by Pageturner</span>
