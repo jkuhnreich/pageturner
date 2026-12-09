@@ -152,7 +152,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .sqbtn{width:52px;height:52px;flex-shrink:0;border-radius:16px;background:#fff;border:1px solid #D8D1C3;box-shadow:0 4px 14px rgb(30 45 61 / 8%);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--pt-ink);position:relative}
 .cov{position:relative;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:#E7E1D5;box-shadow:0 6px 16px rgb(30 45 61 / 14%),0 1px 2px rgb(30 45 61 / 8%)}
 .cov-chip{position:absolute;bottom:8px;right:8px;display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:99px;background:rgba(251,248,242,.95);color:var(--pt-ink);font-size:12px;font-weight:700;box-shadow:0 1px 4px rgb(0 0 0 / 15%)}
-.prof-banner{height:150px;background:#EADFCB url(/img/hero-wide.webp) left center/cover no-repeat;border-radius:0 0 24px 24px}
+.prof-banner{height:150px;background:#EADFCB url(/img/banner.webp) left top/cover no-repeat;border-radius:0 0 24px 24px}
 @media (min-width:700px){.prof-banner{height:200px;border-radius:20px;margin-top:16px}}
 .utabs{display:flex;border-bottom:1px solid var(--pt-border)}
 .utabs button{flex:1;min-height:48px;background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;font-size:15px;color:var(--pt-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
@@ -2294,7 +2294,7 @@ export default function App() {
 
       {tab === "search" && (
         <section className={browsing?"hero":"leaves"} aria-label="חיפוש ספרים">
-          {browsing && <picture><source media="(min-width:900px)" srcSet="/img/hero-wide.webp"/><img className="hero-art" src="/img/hero-mobile.webp" alt="" fetchPriority="high"/></picture>}
+          {browsing && <picture><img className="hero-art" src="/img/hero-mobile.webp?v=2" alt="" fetchPriority="high"/></picture>}
           <div className="wrap" style={{padding:browsing?"26px 16px 20px":"16px 16px 14px"}}>
             {browsing && <div className="hero-copy" style={{marginInlineStart:0,minHeight:"clamp(150px,30vw,250px)",display:"flex",flexDirection:"column",justifyContent:"center"}}>
               <h1 style={{fontFamily:HEAD,fontSize:"clamp(30px,5vw,50px)",lineHeight:1.2,fontWeight:700,color:C.ink,marginBottom:10}}>ספר טוב נשאר בלב, לא על המדף.</h1>
