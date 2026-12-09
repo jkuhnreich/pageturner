@@ -82,8 +82,8 @@ const C = {
   green: "#527236", greenL: "#EEF3E8", red: "#C2412D", redL: "#FBEDEA",
 };
 const HDR = "#1E2D3D";
-// פונט הכותרות: סריף ספרותי (Frank Ruhl Libre)
-const HEAD = "'Frank Ruhl Libre',Georgia,serif";
+// פונט הכותרות: כתב יד מודרני וקריא
+const HEAD = "'Playpen Sans Hebrew','Rubik',sans-serif";
 // פלטת כריכות — גוונים עמוקים שמתאימים למותג
 const SPINES = ["#2F4858","#6B8F47","#B5653A","#8C3B4A","#3D6A8C","#C9A14A","#5B4B8A","#2E7D6B"];
 // כל סוג עסקה בצבע מלא ושונה, כדי שהעין תסנן מהר (ניגודיות AA עם טקסט לבן)
