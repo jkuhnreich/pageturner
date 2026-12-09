@@ -121,6 +121,7 @@ async function initDB() {
     "ALTER TABLE contacts ADD COLUMN IF NOT EXISTS ownerAsked BOOLEAN DEFAULT false",
     "ALTER TABLE contacts ADD COLUMN IF NOT EXISTS ownerConfirmed BOOLEAN DEFAULT false",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar TEXT",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS cover TEXT",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS suspended BOOLEAN DEFAULT false",
     "ALTER TABLE otps ADD COLUMN IF NOT EXISTS ticketvia TEXT",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS bio TEXT",
@@ -826,11 +827,18 @@ function avatarUrl(req, u) {
   if (/^https?:/.test(u.avatar)) return u.avatar;
   return `${origin(req)}/api/img/avatar/${u.id}?v=${String(u.avatar).length}`;
 }
+// תמונת קאבר: רקע מוכן ("preset:שם") או תמונה שהמשתמש העלה
+const COVER_PRESETS = new Set(["florence","kitchen","students","kids","beach","grandlib","colorshelf","armchair","bedside","park","shul"]);
+function userCoverUrl(req, u) {
+  if (!u.cover) return null;
+  if (u.cover.startsWith("preset:")) return u.cover;
+  return `${origin(req)}/api/img/ucover/${u.id}?v=${String(u.cover).length}`;
+}
 // פרטים שכל אחד יכול לראות
 function publicUser(req, u) {
   return {
     id: u.id, name: u.name, storeName: u.storename || "", type: u.type, bio: u.bio || "",
-    avatar: avatarUrl(req, u), createdAt: u.createdat,
+    avatar: avatarUrl(req, u), cover: userCoverUrl(req, u), createdAt: u.createdat,
   };
 }
 // פרטים שרק המשתמש עצמו רואה
@@ -941,6 +949,14 @@ app.get("/api/img/book/:id", async (req, res) => {
     if (b.frontimg?.startsWith("data:") && sendImage(res, b.frontimg)) return;
     const url = [b.thumbnail, b.frontimg].find(x => /^https:\/\//.test(x || ""));
     if (url) return res.redirect(302, url);
+    res.status(404).end();
+  } catch { res.status(500).end(); }
+});
+app.get("/api/img/ucover/:id", async (req, res) => {
+  try {
+    const r = await pool.query("SELECT cover FROM users WHERE id=$1", [req.params.id]);
+    const c = r.rows[0]?.cover;
+    if (c && !c.startsWith("preset:") && sendImage(res, c)) return;
     res.status(404).end();
   } catch { res.status(500).end(); }
 });
@@ -1826,6 +1842,26 @@ app.post("/api/users/:id/avatar", requireAuth, selfOnly, async (req, res) => {
     await pool.query("UPDATE users SET avatar=$1 WHERE id=$2", [avatar, req.user.id]);
     res.json({ ok: true, avatar: avatarUrl(req, { id: req.user.id, avatar }) });
   } catch (e) { console.error("avatar:", e.message); res.status(500).json({ error: "העלאת התמונה נכשלה" }); }
+});
+
+// קאבר: { preset } לרקע מוכן, { image } להעלאה (כבר חתוך בדפדפן), { reset: true } לברירת המחדל
+app.post("/api/users/:id/cover", requireAuth, selfOnly, async (req, res) => {
+  try {
+    let cover = null;
+    if (req.body.reset) cover = null;
+    else if (req.body.preset) {
+      if (!COVER_PRESETS.has(String(req.body.preset))) return res.status(400).json({ error: "רקע לא קיים" });
+      cover = "preset:" + req.body.preset;
+    } else {
+      const parsed = dataUriToBuffer(req.body.image);
+      if (!parsed) return res.status(400).json({ error: "תמונה לא תקינה" });
+      const mod = await moderateImages([parsed.buf], { avatar: true });
+      if (mod.status === "unsafe") { track("image_rejected", req.user.id, { reason: "cover" }); return res.status(400).json({ error: "התמונה לא מתאימה לפרסום באתר. נסו תמונה אחרת", code: "image_unsafe" }); }
+      cover = await shrinkImage(parsed.buf, 1500, 500, 78);
+    }
+    await pool.query("UPDATE users SET cover=$1 WHERE id=$2", [cover, req.user.id]);
+    res.json({ ok: true, cover: userCoverUrl(req, { id: req.user.id, cover }) });
+  } catch (e) { console.error("cover:", e.message); res.status(500).json({ error: "שמירת הקאבר נכשלה" }); }
 });
 
 app.put("/api/users/:id/profile", requireAuth, selfOnly, async (req, res) => {

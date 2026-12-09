@@ -818,6 +818,119 @@ function CoverSlot({ label, sub, icon, preview, loading, onFile, badge, row }) {
   );
 }
 
+// ── תמונת קאבר לפרופיל ─────────────────────────────────────
+const COVER_IDS = ["armchair","florence","kids","colorshelf","beach","students","bedside","grandlib","kitchen","park","shul"];
+const COVER_DEFAULTS = ["armchair","colorshelf","bedside"];
+// קאבר שנבחר, או אחד משלושת רקעי ברירת המחדל (קבוע לכל משתמש)
+function coverSrc(u) {
+  const c = u?.cover;
+  if (c && c.startsWith("preset:")) return `/img/covers/${c.slice(7)}.webp`;
+  if (c) return c;
+  let h = 0; for (const ch of String(u?.id || "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return `/img/covers/${COVER_DEFAULTS[h % COVER_DEFAULTS.length]}.webp`;
+}
+const coverPreset = u => (u?.cover && u.cover.startsWith("preset:")) ? u.cover.slice(7) : (u?.cover ? "own" : null);
+
+// חיתוך לקאבר: מסגרת קבועה ביחס 3:1, מזיזים ומגדילים, ומה שמחוץ למסגרת מוחשך
+function CoverCrop({ file, onDone, onClose }) {
+  const dref = useDialog(onClose);
+  const outer = useRef(null), imgRef = useRef(null), drag = useRef(null);
+  const [src] = useState(() => URL.createObjectURL(file));
+  const [nat, setNat] = useState(null);
+  const [box, setBox] = useState({ w: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [off, setOff] = useState({ x: 0, y: 0 });
+  const PAD = 44;
+  useEffect(() => () => URL.revokeObjectURL(src), [src]);
+  useEffect(() => {
+    const m = () => outer.current && setBox({ w: outer.current.clientWidth });
+    m(); window.addEventListener("resize", m); return () => window.removeEventListener("resize", m);
+  }, []);
+  const W = box.w, H = W / 3;
+  const k = nat && W ? Math.max(W / nat.w, H / nat.h) * zoom : 1;
+  const clamp = (o, z = zoom) => {
+    if (!nat || !W) return o;
+    const kk = Math.max(W / nat.w, H / nat.h) * z;
+    const mx = Math.max(0, (nat.w * kk - W) / 2), my = Math.max(0, (nat.h * kk - H) / 2);
+    return { x: Math.min(mx, Math.max(-mx, o.x)), y: Math.min(my, Math.max(-my, o.y)) };
+  };
+  const left = nat ? (W - nat.w * k) / 2 + off.x : 0, top = nat ? (H - nat.h * k) / 2 + off.y : 0;
+  const onDown = e => { e.currentTarget.setPointerCapture?.(e.pointerId); drag.current = { sx: e.clientX, sy: e.clientY, o: off }; };
+  const onMove = e => { if (!drag.current) return; const d = drag.current; setOff(clamp({ x: d.o.x + e.clientX - d.sx, y: d.o.y + e.clientY - d.sy })); };
+  const onUp = () => { drag.current = null; };
+  const setZ = z => { setZoom(z); setOff(o => clamp(o, z)); };
+  const done = () => {
+    const c = document.createElement("canvas"); c.width = 1500; c.height = 500;
+    c.getContext("2d").drawImage(imgRef.current, -left / k, -top / k, W / k, H / k, 0, 0, 1500, 500);
+    onDone(c.toDataURL("image/jpeg", 0.82));
+  };
+  return (
+    <div style={{position:"fixed",inset:0,zIndex:950,background:"rgba(14,12,8,.75)",display:"flex",alignItems:"center",justifyContent:"center",direction:"rtl",padding:16}} onClick={onClose}>
+      <div ref={dref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="חיתוך תמונת קאבר" onClick={e=>e.stopPropagation()}
+        style={{outline:"none",width:"100%",maxWidth:640,background:C.paper,borderRadius:24,padding:"18px 16px 20px"}}>
+        <h2 style={{fontFamily:HEAD,fontSize:20,fontWeight:700,color:C.ink}}>מה יופיע בקאבר?</h2>
+        <p style={{fontSize:14,color:C.muted,marginTop:4,marginBottom:12}}>גוררים את התמונה ומגדילים. רק מה שבתוך המסגרת יוצג בפרופיל.</p>
+        <div ref={outer} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+          style={{position:"relative",height:H + PAD * 2,overflow:"hidden",borderRadius:16,background:"#1b1a17",touchAction:"none",cursor:"grab",userSelect:"none"}}>
+          <img ref={imgRef} src={src} alt="" draggable={false} onLoad={e=>setNat({w:e.currentTarget.naturalWidth,h:e.currentTarget.naturalHeight})}
+            style={{position:"absolute",left,top:top+PAD,width:nat?nat.w*k:"100%",height:nat?nat.h*k:"auto",maxWidth:"none",pointerEvents:"none"}}/>
+          <div aria-hidden="true" style={{position:"absolute",left:0,right:0,top:PAD,height:H,boxShadow:"0 0 0 9999px rgba(20,18,14,.62)",outline:"2px solid #fff",borderRadius:4,pointerEvents:"none"}}/>
+        </div>
+        <label style={{display:"flex",alignItems:"center",gap:10,marginTop:14,fontSize:14,color:C.ink}}>
+          <Icon name="image" size={18} color={C.muted}/>
+          <input type="range" min="1" max="3" step="0.01" value={zoom} onChange={e=>setZ(+e.target.value)} aria-label="הגדלה" style={{flex:1,accentColor:C.accent}}/>
+          <Icon name="search" size={20} color={C.muted}/>
+        </label>
+        <div style={{display:"flex",gap:10,marginTop:16}}>
+          <Btn variant="outline" onClick={onClose} style={{flex:1,borderRadius:99}}>ביטול</Btn>
+          <Btn onClick={done} disabled={!nat} style={{flex:2,borderRadius:99}}><span style={{display:"inline-flex",alignItems:"center",gap:6}}><Icon name="check" size={18} stroke={2.4}/>שמירת הקאבר</span></Btn>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CoverSheet({ user, onClose, onSaved, toast_ }) {
+  const fileRef = useRef(null);
+  const [busy, setBusy] = useState(null);
+  const [cropFile, setCropFile] = useState(null);
+  const cur = coverPreset(user);
+  const save = async (body, key) => {
+    setBusy(key);
+    try {
+      const d = await api.post(`/api/users/${user.id}/cover`, body);
+      onSaved({ ...user, cover: d.cover || null });
+      toast_("הקאבר עודכן ✓");
+    } catch (err) { toast_(err.message, "err"); }
+    setBusy(null);
+  };
+  return (
+    <Sheet title="תמונת קאבר" onClose={onClose}>
+      <div style={{aspectRatio:"3/1",borderRadius:16,background:`#EADFCB url(${coverSrc(user)}) center/cover`,boxShadow:"inset 0 0 0 1px rgba(0,0,0,.06)",marginBottom:16}} role="img" aria-label="הקאבר הנוכחי"/>
+      <button className="press btn-p" onClick={()=>fileRef.current.click()} disabled={!!busy}
+        style={{width:"100%",display:"flex",alignItems:"center",justifyContent:"center",gap:8,minHeight:50,borderRadius:99,fontSize:15,fontWeight:600,cursor:"pointer",marginBottom:18}}>
+        <Icon name="plus" size={19} stroke={2.2}/>העלאת תמונה משלי
+      </button>
+      <input ref={fileRef} type="file" accept="image/*" style={{display:"none"}} onChange={e=>{const f=e.target.files[0];e.target.value="";if(f)setCropFile(f);}}/>
+      <div style={{fontSize:14,fontWeight:600,color:C.ink,marginBottom:10}}>או בחרו רקע מוכן</div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:10}}>
+        {COVER_IDS.map(id=>{
+          const on = cur===id || (!cur && false);
+          return (
+            <button key={id} className="press" onClick={()=>save({preset:id},id)} aria-pressed={on} aria-label={`רקע ${COVER_IDS.indexOf(id)+1}`} disabled={!!busy}
+              style={{position:"relative",aspectRatio:"3/1",borderRadius:12,border:"none",padding:0,cursor:"pointer",background:`#EADFCB url(/img/covers/${id}-s.webp) center/cover`,outline:on?`3px solid ${C.accent}`:"none",outlineOffset:2}}>
+              {(on || busy===id) && <span style={{position:"absolute",top:6,left:6,width:24,height:24,borderRadius:"50%",background:C.accent,color:"#fff",display:"flex",alignItems:"center",justifyContent:"center"}}>{busy===id?<Spinner/>:<Icon name="check" size={14} stroke={3}/>}</span>}
+            </button>
+          );
+        })}
+      </div>
+      {user.cover && <button onClick={()=>save({reset:true},"reset")} disabled={!!busy} style={{display:"block",margin:"16px auto 0",background:"none",border:"none",color:C.muted,fontSize:14,textDecoration:"underline",textUnderlineOffset:4,cursor:"pointer",minHeight:44}}>חזרה לרקע ברירת המחדל</button>}
+      {cropFile && <CoverCrop file={cropFile} onClose={()=>setCropFile(null)} onDone={dataUrl=>{setCropFile(null);save({image:dataUrl},"own");}}/>}
+      {busy==="own" && <div role="status" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8,marginTop:12,fontSize:14,color:C.muted}}><Spinner/>מעלים את התמונה...</div>}
+    </Sheet>
+  );
+}
+
 // ── מסך הוספת ספר ──────────────────────────────────────────
 function AddBook({ user, onDone, toast_, coords, onNeedPhone, onUserUpdate }) {
   const needPhone = !user?.phone;
@@ -1891,6 +2004,8 @@ export default function App() {
   });
   const [search, setSearch] = useState("");
   const [genreSheet, setGenreSheet] = useState(false);
+  const [coverSheet, setCoverSheet] = useState(false);
+  const [editMenu, setEditMenu] = useState(false);
   const [modeFilter, setModeFilter] = useState("all");
   const [genreFilter, setGenreFilter] = useState("all");
   const [memorialOpen, setMemorialOpen] = useState(false);
@@ -2467,18 +2582,23 @@ export default function App() {
                 <Btn variant="accent" onClick={onGuestAction}>הצטרפות</Btn>
               </div>
             : <div key="profile-content" style={{animation:"fadeUp .25s ease"}}>
-                <div className="prof-banner" style={{margin:"0 -16px"}} aria-hidden="true"/>
+                <div style={{position:"relative",margin:"0 -16px"}}>
+                  <button type="button" className="prof-banner" onClick={()=>setCoverSheet(true)} aria-label="החלפת תמונת הקאבר"
+                    style={{display:"block",width:"100%",border:"none",padding:0,cursor:"pointer",backgroundImage:`url(${coverSrc(user)})`,backgroundSize:"cover",backgroundPosition:"center"}}/>
+                  <button type="button" onClick={()=>setCoverSheet(true)} aria-label="החלפת תמונת הקאבר" className="press"
+                    style={{position:"absolute",top:12,left:16,width:40,height:40,borderRadius:"50%",border:"none",background:"rgba(251,248,242,.92)",color:C.ink,boxShadow:"0 2px 8px rgba(0,0,0,.18)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}><Icon name="camera" size={19}/></button>
+                </div>
                 <div style={{display:"flex",alignItems:"flex-end",justifyContent:"space-between",gap:12,marginTop:-56,padding:"0 4px"}}>
                   <button type="button" onClick={()=>document.getElementById("pt-avatar-input")?.click()} aria-label="החלפת תמונת פרופיל" style={{position:"relative",display:"inline-block",cursor:"pointer",background:"none",border:"none",padding:0,borderRadius:"50%",flexShrink:0}}>
                     <span style={{display:"block",borderRadius:"50%",border:"4px solid #F6F2EA",boxShadow:"0 4px 14px rgba(30,45,61,.15)"}}>{avatarEl(104)}</span>
                     <span style={{position:"absolute",bottom:4,left:4,width:32,height:32,borderRadius:"50%",background:C.accent,color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",border:"3px solid #F6F2EA"}}><Icon name="camera" size={15} stroke={2.2}/></span>
                   </button>
-                  <button className="press" onClick={()=>setShowSettings(true)} style={{display:"flex",alignItems:"center",gap:6,minHeight:40,padding:"0 14px",borderRadius:99,border:`1px solid ${C.ink}`,background:"rgba(251,248,242,.9)",fontSize:14,fontWeight:600,color:C.ink,cursor:"pointer",marginBottom:8}}><Icon name="pencil" size={15}/>עריכת פרופיל</button>
+                  <button className="press" onClick={()=>setEditMenu(true)} style={{display:"flex",alignItems:"center",gap:6,minHeight:40,padding:"0 14px",borderRadius:99,border:`1px solid ${C.ink}`,background:"rgba(251,248,242,.9)",fontSize:14,fontWeight:600,color:C.ink,cursor:"pointer",marginBottom:8}}><Icon name="pencil" size={15}/>עריכת פרופיל</button>
                 </div>
                 <input id="pt-avatar-input" type="file" accept="image/*" style={{display:"none"}} onChange={e=>{onAvatarFile(e);e.target.value="";}}/>
                 <div style={{padding:"10px 4px 0"}}>
                   <h2 style={{fontFamily:HEAD,fontSize:26,fontWeight:700,color:C.ink,lineHeight:1.2}}>{user?.storeName||user?.name}</h2>
-                  {user?.city && <div style={{display:"flex",alignItems:"center",gap:4,fontSize:14,color:C.muted,marginTop:4}}><Icon name="pin" size={15} color={C.accent}/>{user.city}</div>}
+                  {(()=>{const cnt={};myBooks.forEach(b=>{if(b.city)cnt[b.city]=(cnt[b.city]||0)+1;});const c=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];return c?<div style={{display:"flex",alignItems:"center",gap:4,fontSize:14,color:C.muted,marginTop:4}}><Icon name="pin" size={15} color={C.accent}/>{c}</div>:null;})()}
                   {user?.bio
                     ? <button onClick={()=>{setBioText(user.bio);setEditBio(true);}} style={{display:"block",background:"none",border:"none",fontSize:15,color:"#3E4C57",marginTop:8,cursor:"pointer",lineHeight:1.5,textAlign:"right",padding:0}}>{user.bio}</button>
                     : <button onClick={()=>{setBioText("");setEditBio(true);}} style={{display:"inline-flex",alignItems:"center",gap:5,fontSize:14,color:C.accent,background:"none",border:"none",cursor:"pointer",marginTop:8,fontWeight:600,minHeight:36,padding:0}}><Icon name="pencil" size={14}/>כמה מילים עלי</button>}
@@ -2584,6 +2704,18 @@ export default function App() {
         onLogin={()=>{setJoinModal(null);setScreen("login");}} onShowLegal={setLegal}/>}
       <Toast t={toast}/>
       {legalSheet}
+      {coverSheet && !isGuest && <CoverSheet user={user} toast_={toast_} onClose={()=>setCoverSheet(false)} onSaved={u=>{setUser(u);session.saveUser(u);}}/>}
+      {editMenu && !isGuest && (
+        <Sheet title="עריכת פרופיל" onClose={()=>setEditMenu(false)}>
+          {[["image","תמונת קאבר",()=>setCoverSheet(true)],["camera","תמונת פרופיל",()=>document.getElementById("pt-avatar-input")?.click()],["pencil","כמה מילים עלי",()=>{setBioText(user?.bio||"");setEditBio(true);}],["settings","פרטים והגדרות",()=>setShowSettings(true)]].map(([ic,l,fn])=>(
+            <button key={l} className="press" onClick={()=>{setEditMenu(false);fn();}}
+              style={{width:"100%",display:"flex",alignItems:"center",gap:12,minHeight:56,padding:"0 4px",background:"none",border:"none",borderBottom:`1px solid ${C.border}`,cursor:"pointer",fontSize:16,color:C.ink,textAlign:"right"}}>
+              <span style={{width:40,height:40,borderRadius:12,background:C.tealL,color:C.accent,display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name={ic} size={20}/></span>
+              <span style={{flex:1}}>{l}</span><Icon name="forward" size={18} color={C.muted}/>
+            </button>
+          ))}
+        </Sheet>
+      )}
       {genreSheet && (
         <Sheet title="סינון לפי סוגה" onClose={()=>setGenreSheet(false)}>
           <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
@@ -3018,27 +3150,30 @@ function UserPage({ userId, me, onClose, onViewBook, favs, onFav }) {
 
   return (
     <div style={{position:"fixed",inset:0,zIndex:550,background:C.bg,overflowY:"auto",direction:"rtl",animation:"fadeUp .22s ease"}}>
-      <div style={{background:"linear-gradient(160deg,#2F4858 0%,#1E2D3D 75%)",padding:"calc(14px + env(safe-area-inset-top)) 16px 28px",color:"#fff"}}>
-        <div style={{display:"flex",justifyContent:"space-between",maxWidth:900,margin:"0 auto"}}>
-          <button onClick={onClose} style={{display:"flex",alignItems:"center",gap:4,background:"rgba(255,255,255,.14)",border:"none",cursor:"pointer",color:"#fff",padding:"7px 13px 7px 10px",borderRadius:99,fontSize:14,fontWeight:600}}><Icon name="back" size={16} stroke={2.2}/>חזרה</button>
-          <button onClick={shareProfile} aria-label="שיתוף המדף" style={{background:"rgba(255,255,255,.14)",border:"none",cursor:"pointer",color:"#fff",width:36,height:36,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name="share" size={17}/></button>
-        </div>
-        <div style={{textAlign:"center",marginTop:10}}>
-          <div style={{width:92,height:92,borderRadius:"50%",margin:"0 auto",overflow:"hidden",border:"3px solid rgba(255,255,255,.35)",background:"linear-gradient(135deg,#6B8F47,#2F4858)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:36,fontWeight:800}}>
-            {loading ? null : profile?.avatar ? <img src={profile.avatar} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/> : <Icon name="user" size={48} stroke={1.8}/>}
+      <div style={{maxWidth:900,margin:"0 auto"}}>
+        <div style={{position:"relative"}}>
+          <div className="prof-banner" style={{backgroundImage:loading?"none":`url(${coverSrc(profile||{id:userId})})`,backgroundSize:"cover",backgroundPosition:"center",marginTop:0,paddingTop:"env(safe-area-inset-top)"}} aria-hidden="true"/>
+          <div style={{position:"absolute",top:"calc(12px + env(safe-area-inset-top))",right:12,left:12,display:"flex",justifyContent:"space-between"}}>
+            <button onClick={onClose} style={{display:"flex",alignItems:"center",gap:4,background:"rgba(251,248,242,.92)",border:"none",cursor:"pointer",color:C.ink,minHeight:40,padding:"0 14px 0 10px",borderRadius:99,fontSize:14,fontWeight:600,boxShadow:"0 2px 8px rgba(0,0,0,.18)"}}><Icon name="back" size={18} stroke={2.2}/>חזרה</button>
+            <button onClick={shareProfile} aria-label="שיתוף המדף" style={{background:"rgba(251,248,242,.92)",border:"none",cursor:"pointer",color:C.ink,width:40,height:40,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 2px 8px rgba(0,0,0,.18)"}}><Icon name="share" size={18}/></button>
           </div>
-          {loading ? <div className="skel" style={{width:140,height:22,borderRadius:8,margin:"12px auto 0",opacity:.3}}/> : <>
-            <div style={{fontFamily:HEAD,fontSize:26,fontWeight:700,marginTop:10}}>{profile?.storeName||profile?.name||"משתמש"}</div>
-            {profile?.bio && <div style={{fontSize:14,opacity:.8,marginTop:6,padding:"0 20px",lineHeight:1.5}}>{profile.bio}</div>}
-            <div style={{display:"flex",justifyContent:"center",gap:14,marginTop:8,fontSize:12.5,opacity:.65}}>
-              {topCity && <span style={{display:"flex",alignItems:"center",gap:4}}><Icon name="pin" size={13}/>{topCity}</span>}
+        </div>
+        <div style={{padding:"0 20px"}}>
+          <div style={{width:104,height:104,borderRadius:"50%",marginTop:-56,overflow:"hidden",border:"4px solid #F6F2EA",boxShadow:"0 4px 14px rgba(30,45,61,.15)",background:"linear-gradient(135deg,#6B8F47,#2F4858)",display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",position:"relative"}}>
+            {loading ? null : profile?.avatar ? <img src={profile.avatar} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/> : <Icon name="user" size={52} stroke={1.8}/>}
+          </div>
+          {loading ? <div className="skel" style={{width:160,height:26,borderRadius:8,marginTop:12}}/> : <>
+            <h1 style={{fontFamily:HEAD,fontSize:26,fontWeight:700,color:C.ink,marginTop:10,lineHeight:1.2}}>{profile?.storeName||profile?.name||"משתמש"}</h1>
+            <div style={{display:"flex",flexWrap:"wrap",gap:"4px 14px",marginTop:6,fontSize:14,color:C.muted}}>
+              {topCity && <span style={{display:"flex",alignItems:"center",gap:4}}><Icon name="pin" size={15} color={C.accent}/>{topCity}</span>}
               {since && <span>בספרייה מ{since}</span>}
             </div>
+            {profile?.bio && <div style={{fontSize:15,color:"#3E4C57",marginTop:8,lineHeight:1.5}}>{profile.bio}</div>}
           </>}
         </div>
       </div>
 
-      <div style={{padding:"0 16px 30px",maxWidth:900,margin:"-16px auto 0"}}>
+      <div style={{padding:"0 16px 30px",maxWidth:900,margin:"18px auto 0"}}>
         <div role="tablist" style={{display:"flex",gap:4,background:"#fff",borderRadius:14,padding:4,boxShadow:"0 4px 14px rgba(30,45,61,.08)",marginBottom:18,position:"relative"}}>
           {[["avail",`על המדף · ${availBooks.length}`],["past",`עברו דרכו · ${pastBooks.length}`]].map(([k,l])=>(
             <button key={k} role="tab" aria-selected={tabK===k} onClick={()=>setTabK(k)}
