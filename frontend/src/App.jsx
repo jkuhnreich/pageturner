@@ -132,13 +132,31 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media (min-width:1200px){.wrap{padding-inline:40px}}
 .hdr-nav{display:none}
 @media (min-width:900px){.hdr-nav{display:flex}.hdr-menu-m{display:none!important}.bnav{display:none!important}}
-.hero{position:relative;overflow:hidden;background:#F3EBDD url(/img/hero-mobile.webp) left top/auto 100% no-repeat}
-@media (min-width:700px){.hero{background-image:url(/img/hero-wide.webp);background-position:left bottom;background-size:auto 100%}}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(246,242,234,.94) 0%,rgba(246,242,234,.86) 55%,rgba(246,242,234,.15) 100%);pointer-events:none}
-@media (max-width:699px){.hero::before{background:linear-gradient(180deg,rgba(246,242,234,.55) 0%,rgba(246,242,234,.92) 45%,#F6F2EA 100%)}}
+.only-d{display:none!important}
+@media (min-width:900px){.only-m{display:none!important}.only-d{display:flex!important}}
+.byline{display:flex;align-items:center;gap:6px;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:12px;color:#53616B;margin-top:3px}
+.byline::before,.byline::after{content:"";width:14px;height:1px;background:#B9B3A6}
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#F3EADA 0%,var(--pt-bg) 100%)}
+.hero-art{position:absolute;top:0;left:0;width:min(60%,330px);height:auto;pointer-events:none;-webkit-mask-image:radial-gradient(130% 115% at 0 0,#000 52%,transparent 92%);mask-image:radial-gradient(130% 115% at 0 0,#000 52%,transparent 92%)}
+@media (min-width:900px){.hero-art{width:auto;height:100%;max-width:64%;-webkit-mask-image:linear-gradient(to right,#000 55%,transparent 100%);mask-image:linear-gradient(to right,#000 55%,transparent 100%)}}
+.hero-copy{max-width:58%}
+@media (min-width:900px){.hero-copy{max-width:560px}}
 .hero>*{position:relative}
+.hero>picture{position:static}
 .leaves{background:#F6F0E5 url(/img/leaves-mobile.webp) left top/cover no-repeat}
 @media (min-width:700px){.leaves{background-image:url(/img/leaves-wide.webp)}}
+.mtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px;max-width:640px}
+.mtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:82px;padding:10px 4px;border-radius:16px;background:var(--pt-surface);border:1px solid var(--pt-border);box-shadow:0 2px 8px rgb(30 45 61 / 6%);font-size:14px;font-weight:600;color:var(--pt-ink);cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s}
+.mtile[aria-pressed=true]{background:#EEF3E8;border-color:var(--pt-primary);box-shadow:inset 0 0 0 1px var(--pt-primary)}
+.sbox{display:flex;min-width:0;align-items:center;gap:10px;background:#fff;border-radius:99px;padding:0 18px;min-height:52px;flex:1;border:1px solid #D8D1C3;box-shadow:0 4px 14px rgb(30 45 61 / 8%)}
+.sqbtn{width:52px;height:52px;flex-shrink:0;border-radius:16px;background:#fff;border:1px solid #D8D1C3;box-shadow:0 4px 14px rgb(30 45 61 / 8%);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--pt-ink);position:relative}
+.cov{position:relative;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:#E7E1D5;box-shadow:0 6px 16px rgb(30 45 61 / 14%),0 1px 2px rgb(30 45 61 / 8%)}
+.cov-chip{position:absolute;bottom:8px;right:8px;display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:99px;background:rgba(251,248,242,.95);color:var(--pt-ink);font-size:12px;font-weight:700;box-shadow:0 1px 4px rgb(0 0 0 / 15%)}
+.prof-banner{height:150px;background:#EADFCB url(/img/hero-wide.webp) left center/cover no-repeat;border-radius:0 0 24px 24px}
+@media (min-width:700px){.prof-banner{height:200px;border-radius:20px;margin-top:16px}}
+.utabs{display:flex;border-bottom:1px solid var(--pt-border)}
+.utabs button{flex:1;min-height:48px;background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;font-size:15px;color:var(--pt-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.utabs button[aria-selected=true]{color:var(--pt-primary);border-bottom-color:var(--pt-primary);font-weight:700}
 .chip{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:99px;font-size:15px;cursor:pointer;white-space:nowrap;border:1px solid var(--pt-control-border);background:#fff;color:var(--pt-ink);transition:background .18s,color .18s,border-color .18s}
 .chip:hover{border-color:var(--pt-ink)}
 .chip[aria-pressed=true]{background:var(--pt-primary);border-color:var(--pt-primary);color:#fff;font-weight:600}
@@ -362,52 +380,48 @@ function BookTile({ book, onOpen, fav, onFav, width, user, showOwner = true }) {
   const hasKm = book.km!=null && !isNaN(book.km);
   const where = hasKm ? (own?"שלך":book.km<=0.5?"עד 1 ק\"מ":`${book.km} ק"מ`) : (showOwner && book.city ? book.city : "");
   return (
-    <div className="card" style={{position:"relative",width:width||"auto",height:"100%",animation:"fadeUp .3s ease both"}}>
+    <div style={{position:"relative",width:width||"auto",animation:"fadeUp .3s ease both"}}>
     <div className="press" role="button" tabIndex={0} onClick={()=>onOpen(book)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onOpen(book);}}}
-      style={{cursor:"pointer",borderRadius:8}}>
-      <div style={{position:"relative",aspectRatio:"2/3",borderRadius:8,overflow:"hidden",background:"#E7E1D5",opacity:book.avail===false?.55:1,filter:book.avail===false?"grayscale(.7)":"none"}}>
-        <Cover book={book} radius={8} titleSize={width?13:15} decorative/>
-        {setOf(book) && <div style={{position:"absolute",bottom:8,right:8,display:"flex",alignItems:"center",gap:4,padding:"3px 8px",borderRadius:99,background:"rgba(30,45,61,.88)",color:"#fff",fontSize:11,fontWeight:700}}><Icon name="volumes" size={12} stroke={2}/>{setOf(book).have.length} כרכים</div>}
+      style={{cursor:"pointer",borderRadius:12}}>
+      <div className="cov" style={{opacity:book.avail===false?.55:1,filter:book.avail===false?"grayscale(.7)":"none"}}>
+        <Cover book={book} radius={12} titleSize={width?14:16} decorative/>
+        <span className="cov-chip" style={{color:(MODES[book.mode]||MODES.sell).fg}}><Icon name={(MODES[book.mode]||MODES.sell).icon} size={13} stroke={2.2}/><bdi>{book.mode==="sell"?priceLine(book):(MODES[book.mode]||MODES.sell).label}</bdi></span>
+        {setOf(book) && <div style={{position:"absolute",top:8,right:8,display:"flex",alignItems:"center",gap:4,padding:"3px 8px",borderRadius:99,background:"rgba(30,45,61,.88)",color:"#fff",fontSize:11,fontWeight:700}}><Icon name="volumes" size={12} stroke={2}/>{setOf(book).have.length} כרכים</div>}
       </div>
-      <div style={{padding:"10px 4px 4px"}}>
+      <div style={{padding:"10px 2px 0"}}>
         <div className="clamp2" style={{fontSize:15,fontWeight:600,lineHeight:1.35,color:C.ink}}>{book.title}{book.avail===false && <span className="sr-only">, לא זמין כרגע</span>}</div>
         <div className="clamp1" style={{fontSize:13,color:C.muted,marginTop:2}}>{book.author||" "}</div>
-        <div style={{display:"flex",alignItems:"center",flexWrap:"wrap",gap:"6px 8px",marginTop:8}}>
-          <ModeBadge mode={book.mode} small/>
-          {book.mode==="sell" && <span style={{fontSize:13,fontWeight:700,color:C.ink}}><bdi>{priceLine(book)}</bdi></span>}
-          {book.avail===false && <span style={{fontSize:12,fontWeight:600,color:C.muted}}>לא זמין כרגע</span>}
-        </div>
-        {where && <div style={{display:"flex",alignItems:"center",gap:3,marginTop:6,fontSize:12.5,color:C.muted,minWidth:0}}><Icon name="pin" size={13} stroke={1.8}/><span className="clamp1">{where}</span></div>}
+        {(where || book.avail===false) && <div style={{display:"flex",alignItems:"center",gap:3,marginTop:4,fontSize:12.5,color:C.muted,minWidth:0}}>{book.avail===false ? "לא זמין כרגע" : <><Icon name="pin" size={13} stroke={1.8}/><span className="clamp1">{where}</span></>}</div>}
       </div>
     </div>
-    {onFav && !own && <div style={{position:"absolute",top:12,left:12}}><HeartButton active={fav} onToggle={()=>onFav(book)} size={36} floating label={book.title}/></div>}
+    {onFav && !own && <div style={{position:"absolute",top:8,left:8}}><HeartButton active={fav} onToggle={()=>onFav(book)} size={36} floating label={book.title}/></div>}
     </div>
   );
 }
 
 function TileSkeleton({ width }) {
   return (
-    <div className="card" style={{width:width||"auto"}}>
-      <div className="skel" style={{aspectRatio:"2/3",borderRadius:8}}/>
+    <div style={{width:width||"auto"}}>
+      <div className="skel" style={{aspectRatio:"2/3",borderRadius:12}}/>
       <div className="skel" style={{height:13,borderRadius:6,marginTop:10,width:"85%"}}/>
       <div className="skel" style={{height:11,borderRadius:6,marginTop:7,width:"55%"}}/>
     </div>
   );
 }
 
-function SectionHead({ title, sub, action, onAction }) {
+function SectionHead({ title, sub, action, onAction, icon }) {
   return (
     <div style={{display:"flex",alignItems:"flex-end",justifyContent:"space-between",gap:12,margin:"32px 0 14px"}}>
       <div>
-        <h2 style={{fontFamily:HEAD,fontSize:24,fontWeight:700,color:C.ink,lineHeight:1.25}}>{title}</h2>
+        <h2 style={{fontFamily:HEAD,fontSize:22,fontWeight:700,color:C.ink,lineHeight:1.25,display:"flex",alignItems:"center",gap:7}}>{icon && <Icon name={icon} size={22} stroke={2} color={C.accent}/>}{title}</h2>
         {sub && <div style={{fontSize:14,color:C.muted,marginTop:2}}>{sub}</div>}
       </div>
-      {action && <button onClick={onAction} style={{display:"flex",alignItems:"center",gap:2,background:"none",border:"none",color:C.accent,fontSize:14,fontWeight:600,cursor:"pointer",minHeight:44,padding:"0 4px",whiteSpace:"nowrap"}}>{action}<Icon name="forward" size={16} stroke={2.2}/></button>}
+      {action && <button onClick={onAction} style={{display:"flex",alignItems:"center",gap:2,background:"none",border:"none",color:C.accent,fontSize:14,fontWeight:600,cursor:"pointer",minHeight:44,padding:"0 4px",whiteSpace:"nowrap",textDecoration:"underline",textUnderlineOffset:4}}>{action}<Icon name="forward" size={15} stroke={2.2}/></button>}
     </div>
   );
 }
 
-function Rail({ books, onOpen, favs, onFav, user, w = 150 }) {
+function Rail({ books, onOpen, favs, onFav, user, w = 140 }) {
   return (
     <div className="rail" style={{alignItems:"stretch"}}>
       {books.map(b => <BookTile key={b.id} book={b} onOpen={onOpen} fav={favs?.has(b.id)} onFav={onFav} width={w} user={user}/>)}
@@ -1825,6 +1839,7 @@ export default function App() {
     return p.get("user") || null;
   });
   const [search, setSearch] = useState("");
+  const [genreSheet, setGenreSheet] = useState(false);
   const [modeFilter, setModeFilter] = useState("all");
   const [genreFilter, setGenreFilter] = useState("all");
   const [memorialOpen, setMemorialOpen] = useState(false);
@@ -2233,66 +2248,81 @@ export default function App() {
         onBookUpdated={()=>{loadBooks(true);loadMyBooks();}} onContactMade={checkPendingSoon} onViewUser={id=>{setViewBook(null);setViewUserId(id);navigate(`?user=${id}`);}}/>}
 
       {/* Header */}
-      <header style={{position:"sticky",top:0,zIndex:60,background:"rgba(246,242,234,.94)",backdropFilter:"saturate(1.3) blur(12px)",WebkitBackdropFilter:"saturate(1.3) blur(12px)",paddingTop:"env(safe-area-inset-top)",borderBottom:`1px solid ${C.border}`}}>
-        <div className="wrap" style={{minHeight:64,display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}>
-          <button onClick={()=>{clearFilters();goTab("search");}} aria-label="ספרייה שכונתית, לדף הבית" style={{display:"flex",alignItems:"center",gap:10,background:"none",border:"none",cursor:"pointer",padding:"6px 0",color:C.ink,minWidth:0}}>
-            <img src="/favicon.svg" alt="" width="34" height="34" className={isGuest?"hdr-logo":undefined} style={{borderRadius:9}}/>
-            <span style={{display:"flex",flexDirection:"column",alignItems:"flex-start",lineHeight:1}}>
-              <span className="hdr-title" style={{fontFamily:HEAD,fontSize:22,fontWeight:700,whiteSpace:"nowrap"}}>ספרייה שכונתית</span>
-              <span dir="ltr" style={{fontSize:11.5,color:C.muted,marginTop:3,fontWeight:500}}>by Pageturner</span>
+      <header style={{position:"sticky",top:0,zIndex:60,background:"rgba(246,242,234,.95)",backdropFilter:"saturate(1.3) blur(12px)",WebkitBackdropFilter:"saturate(1.3) blur(12px)",paddingTop:"env(safe-area-inset-top)",borderBottom:`1px solid ${C.border}`}}>
+        {/* מובייל: תפריט · מותג במרכז · חשבון */}
+        <div className="wrap only-m" style={{minHeight:62,display:"grid",gridTemplateColumns:"1fr auto 1fr",alignItems:"center",gap:8}}>
+          <div style={{display:"flex",justifyContent:"flex-start"}}>
+            <button onClick={()=>setMenuOpen(true)} aria-label="תפריט" style={{background:"none",border:"none",borderRadius:12,cursor:"pointer",width:44,height:44,color:C.ink,display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name="menu" size={24}/></button>
+          </div>
+          <button onClick={()=>{clearFilters();goTab("search");}} aria-label="ספרייה שכונתית, לדף הבית" style={{display:"flex",alignItems:"center",gap:8,background:"none",border:"none",cursor:"pointer",padding:"6px 0",color:C.ink}}>
+            <img src="/favicon.svg" alt="" width="34" height="34" style={{borderRadius:9,flexShrink:0}}/>
+            <span style={{display:"flex",flexDirection:"column",alignItems:"center",lineHeight:1}}>
+              <span className="hdr-title" style={{fontFamily:HEAD,fontSize:20,fontWeight:700,whiteSpace:"nowrap"}}>ספרייה שכונתית</span>
+              <span className="byline" dir="ltr">by Pageturner</span>
             </span>
           </button>
-          <nav className="hdr-nav" aria-label="ניווט ראשי" style={{alignItems:"center",gap:4,flex:1,justifyContent:"center"}}>
+          <div style={{display:"flex",justifyContent:"flex-end"}}>
+            {isGuest
+              ? <button onClick={onGuestAction} className="btn-p" style={{borderRadius:99,minHeight:36,padding:"0 13px",fontSize:13.5,fontWeight:600,cursor:"pointer",whiteSpace:"nowrap"}}>כניסה</button>
+              : <button onClick={()=>goTab("profile")} aria-label="הפרופיל שלי" style={{background:"none",border:`2px solid ${C.border}`,borderRadius:"50%",padding:0,cursor:"pointer"}}>{avatarEl(34)}</button>}
+          </div>
+        </div>
+        {/* מחשב */}
+        <div className="wrap only-d" style={{minHeight:72,alignItems:"center",justifyContent:"space-between",gap:16}}>
+          <button onClick={()=>{clearFilters();goTab("search");}} aria-label="ספרייה שכונתית, לדף הבית" style={{display:"flex",alignItems:"center",gap:10,background:"none",border:"none",cursor:"pointer",padding:"6px 0",color:C.ink}}>
+            <img src="/favicon.svg" alt="" width="40" height="40" style={{borderRadius:10}}/>
+            <span style={{display:"flex",flexDirection:"column",alignItems:"center",lineHeight:1}}>
+              <span style={{fontFamily:HEAD,fontSize:23,fontWeight:700,whiteSpace:"nowrap"}}>ספרייה שכונתית</span>
+              <span className="byline" dir="ltr">by Pageturner</span>
+            </span>
+          </button>
+          <nav aria-label="ניווט ראשי" style={{display:"flex",alignItems:"center",gap:4,flex:1,justifyContent:"center"}}>
             {[["search","גילוי ספרים"],["profile","הספרייה שלי"]].map(([id,lb])=>(
               <button key={id} className="navbtn" aria-current={tab===id?"page":undefined} onClick={()=>{if(id==="search")clearFilters();goTab(id);}}
                 style={{background:"none",border:"none",cursor:"pointer",minHeight:44,padding:"0 14px",fontSize:15,fontWeight:tab===id?700:500,borderBottom:`2px solid ${tab===id?C.accent:"transparent"}`}}>{lb}</button>
             ))}
           </nav>
-          <div style={{display:"flex",alignItems:"center",gap:8,flexShrink:0}}>
-            <button className="hdr-nav btn-s" onClick={()=>isGuest?onGuestAction():goTab("add")} style={{alignItems:"center",gap:6,minHeight:44,padding:"0 16px",borderRadius:12,fontSize:15,fontWeight:600,cursor:"pointer"}}><Icon name="plus" size={18} stroke={2}/>הוספת ספר</button>
+          <div style={{display:"flex",alignItems:"center",gap:10,flexShrink:0}}>
+            <button className="btn-p" onClick={()=>isGuest?onGuestAction():goTab("add")} style={{display:"flex",alignItems:"center",gap:6,minHeight:44,padding:"0 18px",borderRadius:99,fontSize:15,fontWeight:600,cursor:"pointer"}}><Icon name="plus" size={18} stroke={2.2}/>הוספת ספר</button>
             {isGuest
-              ? <button onClick={onGuestAction} className="hdr-join btn-p" style={{borderRadius:12,minHeight:40,padding:"0 14px",fontSize:14,fontWeight:600,cursor:"pointer",whiteSpace:"nowrap"}}>כניסה / הצטרפות</button>
-              : <button onClick={()=>goTab("profile")} aria-label="הפרופיל שלי" style={{background:"none",border:`2px solid ${C.border}`,borderRadius:"50%",padding:0,cursor:"pointer"}}>{avatarEl(36)}</button>}
+              ? <button onClick={onGuestAction} className="btn-s" style={{borderRadius:99,minHeight:44,padding:"0 16px",fontSize:15,fontWeight:600,cursor:"pointer",whiteSpace:"nowrap"}}>כניסה / הצטרפות</button>
+              : <button onClick={()=>goTab("profile")} aria-label="הפרופיל שלי" style={{background:"none",border:`2px solid ${C.border}`,borderRadius:"50%",padding:0,cursor:"pointer"}}>{avatarEl(38)}</button>}
             <button onClick={()=>setMenuOpen(true)} aria-label="תפריט" style={{background:"none",border:"none",borderRadius:12,cursor:"pointer",width:44,height:44,color:C.ink,display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name="menu" size={22}/></button>
           </div>
         </div>
       </header>
 
       {tab === "search" && (
-        <section className={browsing?"hero":"leaves"} aria-label="חיפוש ספרים" style={{borderBottom:`1px solid ${C.border}`}}>
-          <div className="wrap" style={{padding:browsing?"28px 16px 22px":"18px 16px 14px"}}>
-            {browsing && <>
-              <div style={{fontSize:15,color:C.muted,fontWeight:500}}>{greet}{!isGuest&&user?.name?`, ${user.name}`:""}</div>
-              <h1 style={{fontFamily:HEAD,fontSize:"clamp(32px,5.2vw,52px)",lineHeight:1.18,fontWeight:700,color:C.ink,margin:"6px 0 8px",maxWidth:640}}>ספר טוב נשאר בלב,<br/>לא על המדף.</h1>
-              <p style={{fontSize:16,lineHeight:1.5,color:"#3E4C57",marginBottom:18,maxWidth:560}}>{books.length ? <>{books.length} ספרים מחכים לקוראים חדשים בשכונה. מוכרים, משאילים, מחליפים ומוסרים.</> : "הספרייה של השכונה מתחילה כאן. מוכרים, משאילים, מחליפים ומוסרים."}</p>
-            </>}
-            <label style={{display:"flex",alignItems:"center",gap:10,background:"#fff",borderRadius:14,padding:"0 16px",minHeight:52,maxWidth:640,border:"1px solid #B9B3A6",boxShadow:"var(--pt-shadow)"}}>
-              <Icon name="search" size={20} color={C.muted}/>
-              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="חיפוש ספר, סופר או ז׳אנר" type="search" enterKeyHint="search" aria-label="חיפוש ספר, סופר או ז׳אנר"
-                onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur();}}
-                style={{flex:1,minWidth:0,padding:"12px 0",background:"none",border:"none",color:C.ink,fontSize:16,outline:"none"}}/>
-              {search && <button onClick={()=>setSearch("")} aria-label="ניקוי החיפוש" style={{background:C.bg,border:"none",borderRadius:"50%",width:32,height:32,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",color:C.muted,flexShrink:0}}><Icon name="close" size={15} stroke={2.2}/></button>}
-            </label>
-            <div className="rail" role="group" aria-label="סינון לפי סוג עסקה" style={{padding:"14px 16px 2px",gap:8}}>
-              {[["all","הכל",null],...Object.entries(MODES).map(([k,m])=>[k,m.label,m.icon])].map(([k,l,ic])=>{
+        <section className={browsing?"hero":"leaves"} aria-label="חיפוש ספרים">
+          {browsing && <picture><source media="(min-width:900px)" srcSet="/img/hero-wide.webp"/><img className="hero-art" src="/img/hero-mobile.webp" alt="" fetchPriority="high"/></picture>}
+          <div className="wrap" style={{padding:browsing?"26px 16px 20px":"16px 16px 14px"}}>
+            {browsing && <div className="hero-copy" style={{marginInlineStart:0,minHeight:"clamp(150px,30vw,250px)",display:"flex",flexDirection:"column",justifyContent:"center"}}>
+              <h1 style={{fontFamily:HEAD,fontSize:"clamp(30px,5vw,50px)",lineHeight:1.2,fontWeight:700,color:C.ink,marginBottom:10}}>ספר טוב נשאר בלב, לא על המדף.</h1>
+              <p style={{fontSize:"clamp(14px,1.6vw,17px)",lineHeight:1.5,color:"#3E4C57"}}>{greet}{!isGuest&&user?.name?`, ${user.name}`:""}. {books.length ? `${books.length} ספרים מחכים לקוראים חדשים בשכונה.` : "הספרייה של השכונה מתחילה כאן."}</p>
+            </div>}
+            <div style={{display:"flex",gap:10,maxWidth:640,marginTop:browsing?14:0}}>
+              <label className="sbox">
+                <Icon name="search" size={21} color={C.ink} stroke={2}/>
+                <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="איזה ספר בא לך לקרוא?" type="search" enterKeyHint="search" aria-label="חיפוש ספר, סופר או נושא"
+                  onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur();}}
+                  style={{flex:1,minWidth:0,padding:"12px 0",background:"none",border:"none",color:C.ink,fontSize:16,outline:"none"}}/>
+                {search && <button onClick={()=>setSearch("")} aria-label="ניקוי החיפוש" style={{background:C.bg,border:"none",borderRadius:"50%",width:32,height:32,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",color:C.muted,flexShrink:0}}><Icon name="close" size={15} stroke={2.2}/></button>}
+              </label>
+              <button className="sqbtn press" onClick={()=>setGenreSheet(true)} aria-label={genreFilter!=="all"?`סינון לפי סוגה: ${genreFilter}`:"סינון לפי סוגה"}>
+                <Icon name="filter" size={22} stroke={2}/>
+                {genreFilter!=="all" && <span aria-hidden="true" style={{position:"absolute",top:10,left:10,width:9,height:9,borderRadius:"50%",background:C.accent,border:"2px solid #fff"}}/>}
+              </button>
+            </div>
+            <div className="mtiles" role="group" aria-label="סינון לפי סוג עסקה">
+              {Object.entries(MODES).map(([k,m])=>{
                 const on = modeFilter===k;
                 return (
-                  <button key={k} className="chip press" onClick={()=>setModeFilter(k)} aria-pressed={on}>
-                    {on ? <Icon name="check" size={16} stroke={2.4}/> : ic && <Icon name={ic} size={17} stroke={1.9} color={MODES[k].fg}/>}{l}
+                  <button key={k} className="mtile press" onClick={()=>setModeFilter(on?"all":k)} aria-pressed={on}>
+                    <Icon name={m.icon} size={28} stroke={1.8} color={m.fg}/>{m.label}
                   </button>
                 );
               })}
             </div>
-            {browsing && (
-              <div style={{display:"flex",flexWrap:"wrap",gap:10,marginTop:18,maxWidth:640}}>
-                <button className="btn-p press" onClick={()=>isGuest?onGuestAction():goTab("add")} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",gap:8,minHeight:48,padding:"0 16px",flex:"1 1 auto",maxWidth:280,borderRadius:12,fontSize:15,fontWeight:600,cursor:"pointer"}}>
-                  <Icon name="camera" size={20}/> צלמו ספר והעלו אותו
-                </button>
-                {!userCoords && <button className="btn-s press" onClick={askLocation} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",gap:6,minHeight:48,padding:"0 14px",flex:"0 1 auto",borderRadius:12,fontSize:15,fontWeight:600,cursor:"pointer",background:"rgba(255,255,255,.6)"}}>
-                  <Icon name="pin" size={19}/> קרוב אליי
-                </button>}
-              </div>
-            )}
           </div>
         </section>
       )}
@@ -2316,13 +2346,13 @@ export default function App() {
               {memorialOpen && memorial.length>10
                 ? <div className="grid2">{memorial.map(b => <BookTile key={b.id} book={b} onOpen={openBook} fav={favIds.has(b.id)} onFav={toggleFav} user={user}/>)}</div>
                 : <Rail books={memorial.slice(0,10)} onOpen={openBook} favs={favIds} onFav={toggleFav} user={user}/>}</>}
-            {nearby.length>0 && <><SectionHead title="קרוב אליך" sub="מסודר לפי מרחק" action="הכל" onAction={()=>document.getElementById("all-books")?.scrollIntoView({behavior:"smooth"})}/>
+            {nearby.length>0 && <><SectionHead icon="pin" title="ספרים קרוב אליך" sub="מסודר לפי מרחק" action="הצג הכל" onAction={()=>document.getElementById("all-books")?.scrollIntoView({behavior:"smooth"})}/>
               <Rail books={nearby} onOpen={openBook} favs={favIds} onFav={toggleFav} user={user}/></>}
-            {newest.length>0 && <><SectionHead title="חדש על המדף" sub="הספרים שעלו לאחרונה"/>
+            {newest.length>0 && <><SectionHead icon="sparkle" title="חדש על המדף" sub="הספרים שעלו לאחרונה"/>
               <Rail books={newest} onOpen={openBook} favs={favIds} onFav={toggleFav} user={user}/></>}
-            {free.length>0 && <><SectionHead title="חינם למסירה" sub="שווה להזדרז" action="הכל" onAction={()=>setModeFilter("give")}/>
+            {free.length>0 && <><SectionHead icon="gift" title="חינם למסירה" sub="שווה להזדרז" action="הצג הכל" onAction={()=>setModeFilter("give")}/>
               <Rail books={free} onOpen={openBook} favs={favIds} onFav={toggleFav} user={user}/></>}
-            {genreList.length>=2 && <><SectionHead title="לפי סוגה"/>
+            {genreList.length>=2 && <><SectionHead icon="novel" title="ז׳אנרים בשכונה"/>
               <div className="rail" style={{gap:10}}>
                 {genreList.map(([g,ic,bg])=>(
                   <button key={g} className="press" onClick={()=>{setGenreFilter(g);window.scrollTo({top:0,behavior:"smooth"});}}
@@ -2333,7 +2363,7 @@ export default function App() {
                 ))}
               </div></>}
 
-            <div id="all-books" style={{scrollMarginTop:80}}><SectionHead title="כל הספרים" sub={userCoords?"הקרובים ביותר קודם":"החדשים קודם"} action={userCoords?undefined:"קרובים אליי"} onAction={userCoords?undefined:askLocation}/></div>
+            <div id="all-books" style={{scrollMarginTop:80}}><SectionHead icon="shelf" title="כל הספרים" sub={userCoords?"הקרובים ביותר קודם":"החדשים קודם"} action={userCoords?undefined:"קרובים אליי"} onAction={userCoords?undefined:askLocation}/></div>
             {books.length ? (
               <div className="grid2">{books.map(b => <BookTile key={b.id} book={b} onOpen={openBook} fav={favIds.has(b.id)} onFav={toggleFav} user={user}/>)}</div>
             ) : (
@@ -2385,43 +2415,47 @@ export default function App() {
                 <div style={{fontSize:13,color:C.muted,marginBottom:16}}>הירשמו כדי לפרסם, לשמור ספרים ולפנות למפרסמים</div>
                 <Btn variant="accent" onClick={onGuestAction}>הצטרפות</Btn>
               </div>
-            : <div key="profile-content" style={{animation:"fadeUp .25s ease",paddingTop:18}}>
-                <div style={{background:"#fff",borderRadius:24,padding:"22px 18px 18px",boxShadow:"0 4px 18px rgba(30,45,61,.06)",textAlign:"center"}}>
-                  <button type="button" onClick={()=>document.getElementById("pt-avatar-input")?.click()} aria-label="החלפת תמונת פרופיל" style={{position:"relative",display:"inline-block",cursor:"pointer",background:"none",border:"none",padding:0,borderRadius:"50%"}}>
-                    {avatarEl(84)}
-                    <span style={{position:"absolute",bottom:0,left:0,width:28,height:28,borderRadius:"50%",background:C.accent,color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",border:"3px solid #fff"}}><Icon name="camera" size={14} stroke={2.2}/></span>
+            : <div key="profile-content" style={{animation:"fadeUp .25s ease"}}>
+                <div className="prof-banner" style={{margin:"0 -16px"}} aria-hidden="true"/>
+                <div style={{display:"flex",alignItems:"flex-end",justifyContent:"space-between",gap:12,marginTop:-56,padding:"0 4px"}}>
+                  <button type="button" onClick={()=>document.getElementById("pt-avatar-input")?.click()} aria-label="החלפת תמונת פרופיל" style={{position:"relative",display:"inline-block",cursor:"pointer",background:"none",border:"none",padding:0,borderRadius:"50%",flexShrink:0}}>
+                    <span style={{display:"block",borderRadius:"50%",border:"4px solid #F6F2EA",boxShadow:"0 4px 14px rgba(30,45,61,.15)"}}>{avatarEl(104)}</span>
+                    <span style={{position:"absolute",bottom:4,left:4,width:32,height:32,borderRadius:"50%",background:C.accent,color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",border:"3px solid #F6F2EA"}}><Icon name="camera" size={15} stroke={2.2}/></span>
                   </button>
-                  <input id="pt-avatar-input" type="file" accept="image/*" style={{display:"none"}} onChange={e=>{onAvatarFile(e);e.target.value="";}}/>
-                  <div style={{fontSize:21,fontWeight:800,color:C.ink,marginTop:10}}>{user?.storeName||user?.name}</div>
+                  <button className="press" onClick={()=>setShowSettings(true)} style={{display:"flex",alignItems:"center",gap:6,minHeight:40,padding:"0 14px",borderRadius:99,border:`1px solid ${C.ink}`,background:"rgba(251,248,242,.9)",fontSize:14,fontWeight:600,color:C.ink,cursor:"pointer",marginBottom:8}}><Icon name="pencil" size={15}/>עריכת פרופיל</button>
+                </div>
+                <input id="pt-avatar-input" type="file" accept="image/*" style={{display:"none"}} onChange={e=>{onAvatarFile(e);e.target.value="";}}/>
+                <div style={{padding:"10px 4px 0"}}>
+                  <h2 style={{fontFamily:HEAD,fontSize:26,fontWeight:700,color:C.ink,lineHeight:1.2}}>{user?.storeName||user?.name}</h2>
+                  {user?.city && <div style={{display:"flex",alignItems:"center",gap:4,fontSize:14,color:C.muted,marginTop:4}}><Icon name="pin" size={15} color={C.accent}/>{user.city}</div>}
                   {user?.bio
-                    ? <button onClick={()=>{setBioText(user.bio);setEditBio(true);}} style={{background:"none",border:"none",fontSize:14,color:C.muted,marginTop:4,cursor:"pointer",lineHeight:1.5}}>{user.bio}</button>
-                    : <button onClick={()=>{setBioText("");setEditBio(true);}} style={{display:"inline-flex",alignItems:"center",gap:5,fontSize:13,color:C.accent,background:"none",border:"none",cursor:"pointer",marginTop:4,fontWeight:600}}><Icon name="pencil" size={14}/>כמה מילים עלי</button>}
-                  {!user?.phone && <div style={{marginTop:10}}><button onClick={()=>setShowSettings(true)} style={{fontSize:13,color:C.red,background:C.redL,border:"none",borderRadius:10,padding:"7px 12px",cursor:"pointer",fontWeight:600}}>הוספת טלפון (נדרש כדי לפרסם ספרים)</button></div>}
-                  <div style={{display:"flex",justifyContent:"center",gap:0,marginTop:16,borderTop:`1px solid ${C.border}`,paddingTop:14}}>
-                    {[["על המדף",shelf.length],["שמורים",favBooks.length],["עברו הלאה",past.length]].map(([l,n],i)=>(
-                      <div key={l} style={{flex:1,borderInlineStart:i?`1px solid ${C.border}`:"none"}}>
-                        <div style={{fontSize:20,fontWeight:800,color:C.ink}}>{n}</div>
-                        <div style={{fontSize:12,color:C.muted}}>{l}</div>
-                      </div>
-                    ))}
-                  </div>
-                  <div style={{display:"flex",gap:8,justifyContent:"center",marginTop:14}}>
-                    <button className="press" onClick={()=>setShowSettings(true)} style={{display:"flex",alignItems:"center",gap:6,padding:"9px 14px",borderRadius:12,border:`1px solid ${C.border}`,background:C.paper,fontSize:13,fontWeight:600,color:C.ink,cursor:"pointer"}}><Icon name="settings" size={16}/>פרטים והגדרות</button>
-                    <button className="press" onClick={()=>setViewUserId(user.id)} style={{display:"flex",alignItems:"center",gap:6,padding:"9px 14px",borderRadius:12,border:`1px solid ${C.border}`,background:C.paper,fontSize:13,fontWeight:600,color:C.ink,cursor:"pointer"}}><Icon name="eye" size={16}/>הפרופיל הציבורי</button>
-                  </div>
+                    ? <button onClick={()=>{setBioText(user.bio);setEditBio(true);}} style={{display:"block",background:"none",border:"none",fontSize:15,color:"#3E4C57",marginTop:8,cursor:"pointer",lineHeight:1.5,textAlign:"right",padding:0}}>{user.bio}</button>
+                    : <button onClick={()=>{setBioText("");setEditBio(true);}} style={{display:"inline-flex",alignItems:"center",gap:5,fontSize:14,color:C.accent,background:"none",border:"none",cursor:"pointer",marginTop:8,fontWeight:600,minHeight:36,padding:0}}><Icon name="pencil" size={14}/>כמה מילים עלי</button>}
+                  {!user?.phone && <div style={{marginTop:10}}><button onClick={()=>setShowSettings(true)} style={{fontSize:13.5,color:C.red,background:C.redL,border:"none",borderRadius:10,padding:"9px 12px",cursor:"pointer",fontWeight:600}}>הוספת טלפון (נדרש כדי לפרסם ספרים)</button></div>}
+                </div>
+                <div style={{display:"flex",marginTop:18,padding:"14px 0",borderTop:`1px solid ${C.border}`,borderBottom:`1px solid ${C.border}`}}>
+                  {[["על המדף",shelf.length],["שמורים",favBooks.length],["עברו הלאה",past.length]].map(([l,n],i)=>(
+                    <div key={l} style={{flex:1,textAlign:"center",borderInlineStart:i?`1px solid ${C.border}`:"none"}}>
+                      <div style={{fontSize:24,fontWeight:700,color:C.ink,lineHeight:1.1}}>{n}</div>
+                      <div style={{fontSize:13,color:C.muted,marginTop:2}}>{l}</div>
+                    </div>
+                  ))}
+                </div>
+                <div style={{display:"flex",gap:8,marginTop:12}}>
+                  <button className="press" onClick={()=>setViewUserId(user.id)} style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:6,minHeight:44,borderRadius:12,border:`1px solid ${C.border}`,background:C.paper,fontSize:14,fontWeight:600,color:C.ink,cursor:"pointer"}}><Icon name="eye" size={17}/>הפרופיל הציבורי</button>
+                  <button className="press" onClick={()=>setShowSettings(true)} style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:6,minHeight:44,borderRadius:12,border:`1px solid ${C.border}`,background:C.paper,fontSize:14,fontWeight:600,color:C.ink,cursor:"pointer"}}><Icon name="settings" size={17}/>פרטים והגדרות</button>
                 </div>
 
-                <div role="tablist" style={{display:"flex",gap:4,background:"#EAE4D8",borderRadius:14,padding:4,margin:"20px 0 16px"}}>
-                  {[["shelf","המדף שלי"],["saved","שמורים"],["past","עברו הלאה"]].map(([k,l])=>(
-                    <button key={k} role="tab" aria-selected={profTab===k} onClick={()=>setProfTab(k)}
-                      style={{flex:1,padding:"9px 6px",borderRadius:11,border:"none",cursor:"pointer",fontSize:14,fontWeight:profTab===k?700:500,background:profTab===k?"#fff":"transparent",color:profTab===k?C.ink:C.muted,boxShadow:profTab===k?"0 1px 4px rgba(0,0,0,.08)":"none",transition:"all .15s"}}>{l}</button>
+                <div role="tablist" className="utabs" style={{margin:"18px 0 16px"}}>
+                  {[["shelf","הספרים שלי","shelf"],["saved","שמורים","heart"],["past","עברו הלאה","loop"]].map(([k,l,ic])=>(
+                    <button key={k} role="tab" aria-selected={profTab===k} onClick={()=>setProfTab(k)}><Icon name={ic} size={18} stroke={1.9}/>{l}</button>
                   ))}
                 </div>
                 {(()=>{
                   const list = profTab==="shelf"?shelf:profTab==="saved"?favBooks:past;
                   if (!list.length) return (
-                    <div style={{textAlign:"center",padding:"30px 16px",background:"#fff",borderRadius:20,border:`1px dashed ${C.border}`}}>
-                      <Icon name={profTab==="saved"?"heart":profTab==="past"?"loop":"shelf"} size={38} color={C.accent} style={{margin:"0 auto 10px"}}/>
+                    <div style={{textAlign:"center",padding:"24px 16px",background:C.paper,borderRadius:16,border:`1px solid ${C.border}`}}>
+                      <img src="/img/empty-books.webp" alt="" width="110" height="110" style={{display:"block",margin:"0 auto 8px"}}/>
                       <div style={{fontSize:15,fontWeight:700,color:C.ink,marginBottom:6}}>{profTab==="shelf"?"המדף שלך עוד ריק":profTab==="saved"?"עוד לא שמרת ספרים":"עוד לא העברת ספרים הלאה"}</div>
                       <div style={{fontSize:13,color:C.muted,marginBottom:profTab==="shelf"?14:0}}>{profTab==="shelf"?"צלמו כריכה והפרטים יתמלאו לבד":profTab==="saved"?"לחצו על הלב בספר שמעניין אתכם":"כשתסגרו עסקה, הספר יופיע כאן"}</div>
                       {profTab==="shelf"&&<Btn onClick={()=>goTab("add")}>הוספת ספר</Btn>}
@@ -2499,6 +2533,17 @@ export default function App() {
         onLogin={()=>{setJoinModal(null);setScreen("login");}} onShowLegal={setLegal}/>}
       <Toast t={toast}/>
       {legalSheet}
+      {genreSheet && (
+        <Sheet title="סינון לפי סוגה" onClose={()=>setGenreSheet(false)}>
+          <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
+            {[["all","כל הסוגות","shelf"],...GENRES.filter(([g])=>genreCounts[g]).map(([g,ic])=>[g,g,ic])].map(([k,l,ic])=>(
+              <button key={k} className="chip" aria-pressed={genreFilter===k} onClick={()=>{setGenreFilter(k);setGenreSheet(false);}}>
+                <Icon name={genreFilter===k?"check":ic} size={17} stroke={1.9}/>{l}{k!=="all" && <span style={{opacity:.7,fontWeight:400}}>({genreCounts[k]})</span>}
+              </button>
+            ))}
+          </div>
+        </Sheet>
+      )}
       {showContact && <ContactSheet user={user} isGuest={isGuest} onClose={()=>setShowContact(false)} toast_={toast_}/>}
       {showSettings && !isGuest && <SettingsSheet user={user} onClose={()=>setShowSettings(false)} toast_={toast_}
         onSaved={u=>{setUser(u);session.saveUser(u);}}
@@ -2635,10 +2680,10 @@ function Sheet({ title, onClose, children }) {
   const dref = useDialog(onClose);
   return (
     <div style={{position:"fixed",inset:0,zIndex:850,background:"rgba(14,12,8,.6)",display:"flex",alignItems:"flex-end",direction:"rtl"}} onClick={onClose}>
-      <div ref={dref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} style={{outline:"none",width:"100%",maxWidth:520,margin:"0 auto",background:C.white,borderRadius:"22px 22px 0 0",maxHeight:"90vh",overflowY:"auto",padding:"20px 18px 28px",animation:"sheetUp .28s cubic-bezier(.33,1,.68,1)"}} onClick={e=>e.stopPropagation()}>
+      <div ref={dref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} style={{outline:"none",width:"100%",maxWidth:520,margin:"0 auto",background:C.paper,borderRadius:"24px 24px 0 0",maxHeight:"90vh",overflowY:"auto",padding:"18px 18px calc(28px + env(safe-area-inset-bottom))",animation:"sheetUp .28s cubic-bezier(.33,1,.68,1)"}} onClick={e=>e.stopPropagation()}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
-          <h2 style={{fontSize:18,fontWeight:800,color:C.ink}}>{title}</h2>
-          <button aria-label="סגירה" onClick={onClose} style={{background:C.bg,border:"none",borderRadius:9,width:32,height:32,cursor:"pointer",fontSize:16}}>✕</button>
+          <h2 style={{fontFamily:HEAD,fontSize:20,fontWeight:700,color:C.ink}}>{title}</h2>
+          <button aria-label="סגירה" onClick={onClose} style={{background:C.bg,border:"none",borderRadius:12,width:44,height:44,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",color:C.ink}}><Icon name="close" size={18} stroke={2.2}/></button>
         </div>
         {children}
       </div>
