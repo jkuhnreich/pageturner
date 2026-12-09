@@ -753,7 +753,8 @@ function CropSheet({ file, onDone, onClose }) {
 }
 
 // משבצת צילום: מצלמה מובנית (עם מסגרת) או גלריה
-function CoverSlot({ label, sub, icon, preview, loading, onFile, badge, row }) {
+// משבצת צילום בצורת ספר. כל המשבצת היא כפתור הצילום, והגלריה קישור קטן מתחתיה
+function CoverSlot({ label, sub, preview, loading, onFile, badge, small }) {
   const camRef = useRef(), galRef = useRef();
   const [cam, setCam] = useState(false);
   const [cropFile, setCropFile] = useState(null);
@@ -765,58 +766,42 @@ function CoverSlot({ label, sub, icon, preview, loading, onFile, badge, row }) {
   // במחשב (עכבר) לא פותחים מצלמת רשת: בוחרים קובץ, ואז חיתוך
   const desktop = typeof matchMedia !== "undefined" && !matchMedia("(pointer: coarse)").matches;
   const openCam = () => canLiveCamera() && !desktop ? setCam(true) : camRef.current.click();
-  const pill = {display:"inline-flex",alignItems:"center",justifyContent:"center",gap:6,fontSize:14,fontWeight:600,minHeight:44,padding:"0 16px",borderRadius:99,cursor:"pointer",border:"none"};
-  const inputs = <>
+  const W = small ? 104 : 168;
+  const corner = (pos) => ({position:"absolute",width:small?16:22,height:small?16:22,borderColor:C.accent,borderStyle:"solid",borderWidth:0,...pos});
+  return (
+    <div style={{display:"flex",flexDirection:"column",alignItems:"center",width:W+20}}>
       {cam && <CameraSheet mode="cover" onClose={()=>setCam(false)} onFallback={()=>{setCam(false);camRef.current.click();}} onCapture={f=>{setCam(false);onFile(f);}}/>}
       <input ref={camRef} type="file" accept="image/*" capture="environment" style={{display:"none"}} onChange={handleGallery}/>
       <input ref={galRef} type="file" accept="image/*" style={{display:"none"}} onChange={handleGallery}/>
       {cropFile && <CropSheet file={cropFile} onClose={()=>setCropFile(null)} onDone={f=>{setCropFile(null);onFile(f);}}/>}
-  </>;
-  // שורה קומפקטית (גב הספר, לא חובה)
-  if (row) return (
-    <div onDragOver={e=>{e.preventDefault();setOver(true);}} onDragLeave={()=>setOver(false)} onDrop={onDrop}
-      style={{display:"flex",alignItems:"center",gap:12,padding:12,borderRadius:16,border:`1px solid ${preview||over?C.accent:C.border}`,background:preview||over?C.tealL:"#fff"}}>
-      {inputs}
-      <div style={{width:52,height:70,borderRadius:10,overflow:"hidden",flexShrink:0,background:C.bg,display:"flex",alignItems:"center",justifyContent:"center",color:C.accent,position:"relative"}}>
-        {loading ? <Spinner/> : preview ? <img src={preview} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/> : <Icon name={icon} size={24} stroke={1.8}/>}
-      </div>
-      <div style={{flex:1,minWidth:0}}>
-        <div style={{fontSize:15,fontWeight:600,color:C.ink}}>{label}</div>
-        <div style={{fontSize:13,color:C.muted,marginTop:2,lineHeight:1.4}}>{loading?"קוראים את התקציר...":preview?"נקלט ✓ אפשר להחליף":sub}</div>
-      </div>
-      <div style={{display:"flex",gap:6,flexShrink:0}}>
-        <button onClick={openCam} aria-label={`צילום ${label}`} style={{...pill,width:44,padding:0,background:C.accent,color:"#fff"}}><Icon name="camera" size={19}/></button>
-        <button onClick={()=>galRef.current.click()} aria-label={`${label} מהגלריה`} style={{...pill,width:44,padding:0,background:"#fff",color:C.ink,border:`1px solid ${C.border}`}}><Icon name="image" size={19}/></button>
-      </div>
-    </div>
-  );
-  return (
-    <div onDragOver={e=>{e.preventDefault();setOver(true);}} onDragLeave={()=>setOver(false)} onDrop={onDrop}
-      style={{flex:1,border:`1.5px dashed ${preview||over?C.accent:"#C9C4B9"}`,borderRadius:20,minHeight:preview?320:250,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",background:over?C.tealL:"#fff",overflow:"hidden",position:"relative",transition:"border-color .18s,background .18s"}}>
-      {inputs}
-      {loading
-        ? <div role="status" style={{textAlign:"center",padding:16}}><Spinner size="large"/><div style={{fontSize:14,color:C.muted,marginTop:12,fontWeight:600}}>מזהים את הספר ומיישרים את הכריכה...</div></div>
-        : preview
-          ? <>
-              <div aria-hidden="true" style={{position:"absolute",inset:0,background:`url(${preview}) center/cover`,filter:"blur(18px) saturate(1.1)",transform:"scale(1.2)",opacity:.45}}/>
-              <img src={preview} alt="" style={{position:"relative",height:250,maxWidth:"80%",objectFit:"contain",borderRadius:10,boxShadow:"0 10px 26px rgba(30,45,61,.28)"}}/>
-              {badge && <div style={{position:"absolute",top:12,right:12,background:"#fff",color:C.accent,fontSize:12,fontWeight:700,padding:"5px 10px",borderRadius:99,display:"flex",alignItems:"center",gap:4,boxShadow:"0 2px 8px rgba(0,0,0,.12)"}}><Icon name="check" size={13} stroke={2.6}/>{badge}</div>}
-              <div style={{position:"relative",display:"flex",gap:8,marginTop:14}}>
-                <button onClick={openCam} style={{...pill,background:"rgba(255,255,255,.95)",color:C.ink,boxShadow:"0 2px 8px rgba(0,0,0,.12)"}}><Icon name="camera" size={17}/>צילום חוזר</button>
-                <button onClick={()=>galRef.current.click()} style={{...pill,background:"rgba(255,255,255,.95)",color:C.ink,boxShadow:"0 2px 8px rgba(0,0,0,.12)"}}><Icon name="image" size={17}/>גלריה</button>
-              </div>
-            </>
-          : <div style={{textAlign:"center",padding:"20px 16px"}}>
-              <div style={{width:76,height:76,borderRadius:"50%",background:C.tealL,color:C.accent,display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 12px"}}><Icon name="camera" size={34} stroke={1.7}/></div>
-              <div style={{fontSize:17,fontWeight:700,color:C.ink,marginBottom:4}}>{label}</div>
-              <div style={{fontSize:14,color:C.muted,marginBottom:16,lineHeight:1.5}}>{sub}</div>
-              <div style={{display:"flex",gap:8,justifyContent:"center",flexWrap:"wrap"}}>
-                <button onClick={openCam} className="btn-p" style={pill}><Icon name="camera" size={18}/>צילום</button>
-                <button onClick={()=>galRef.current.click()} style={{...pill,background:"#fff",color:C.ink,border:`1px solid ${C.ink}`}}><Icon name="image" size={18}/>מהגלריה</button>
-              </div>
-              {desktop && <div style={{fontSize:12.5,color:C.muted,marginTop:12}}>אפשר גם לגרור תמונה לכאן</div>}
-            </div>
-      }
+      <button type="button" className="press" onClick={loading?undefined:openCam} aria-label={preview?`צילום חוזר: ${label}`:`צילום ${label}`}
+        onDragOver={e=>{e.preventDefault();setOver(true);}} onDragLeave={()=>setOver(false)} onDrop={onDrop}
+        style={{position:"relative",width:W,aspectRatio:"2/3",borderRadius:small?10:14,border:"none",padding:0,cursor:loading?"wait":"pointer",overflow:"hidden",
+          background:preview?"#E7E1D5":over?C.tealL:"rgba(255,255,255,.72)",
+          boxShadow:preview?"0 12px 28px rgba(30,45,61,.28), 0 2px 4px rgba(30,45,61,.12)":"0 6px 20px rgba(30,45,61,.08)",
+          backdropFilter:"blur(4px)",WebkitBackdropFilter:"blur(4px)",transition:"box-shadow .2s, transform .2s"}}>
+        {preview && <img src={preview} alt="" style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover"}}/>}
+        {!preview && <>
+          <span style={corner({top:10,right:10,borderTopWidth:2.5,borderRightWidth:2.5,borderTopRightRadius:8})}/>
+          <span style={corner({top:10,left:10,borderTopWidth:2.5,borderLeftWidth:2.5,borderTopLeftRadius:8})}/>
+          <span style={corner({bottom:10,right:10,borderBottomWidth:2.5,borderRightWidth:2.5,borderBottomRightRadius:8})}/>
+          <span style={corner({bottom:10,left:10,borderBottomWidth:2.5,borderLeftWidth:2.5,borderBottomLeftRadius:8})}/>
+        </>}
+        <span style={{position:"absolute",inset:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:8,padding:10,
+          background:loading?"rgba(251,248,242,.82)":preview?"linear-gradient(to top, rgba(0,0,0,.45), transparent 45%)":"none",
+          color:preview&&!loading?"#fff":C.ink}}>
+          {loading ? <><Spinner size={small?undefined:"large"}/>{!small && <span role="status" style={{fontSize:13,fontWeight:600,color:C.muted,textAlign:"center",lineHeight:1.4}}>מזהים את הספר...</span>}</>
+          : preview ? <span style={{marginTop:"auto",display:"inline-flex",alignItems:"center",gap:4,fontSize:12.5,fontWeight:600}}><Icon name="camera" size={14}/>צילום חוזר</span>
+          : <>
+              <span style={{width:small?44:60,height:small?44:60,borderRadius:"50%",background:C.accent,color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 6px 16px rgba(82,114,54,.35)"}}><Icon name="camera" size={small?20:28} stroke={1.9}/></span>
+              {!small && <span style={{fontSize:14,fontWeight:600,lineHeight:1.35}}>הקישו לצילום</span>}
+            </>}
+        </span>
+        {preview && badge && <span style={{position:"absolute",top:8,right:8,background:"#fff",color:C.accent,fontSize:11.5,fontWeight:700,padding:"3px 8px",borderRadius:99,display:"flex",alignItems:"center",gap:3}}><Icon name="check" size={12} stroke={2.6}/>{badge}</span>}
+      </button>
+      <div style={{fontSize:small?13.5:15,fontWeight:700,color:C.ink,marginTop:10,textAlign:"center"}}>{label}</div>
+      {sub && <div style={{fontSize:12.5,color:C.muted,marginTop:1,textAlign:"center"}}>{sub}</div>}
+      <button type="button" onClick={()=>galRef.current.click()} style={{display:"inline-flex",alignItems:"center",gap:4,background:"none",border:"none",color:C.accent,fontSize:13,fontWeight:600,cursor:"pointer",minHeight:36,padding:"0 6px"}}><Icon name="image" size={14}/>{small?"מהגלריה":"או מהגלריה"}</button>
     </div>
   );
 }
@@ -964,7 +949,7 @@ function AddBook({ user, onDone, toast_, coords, onNeedPhone, onUserUpdate }) {
     if (!form.thumbnail) setFp(URL.createObjectURL(file));
   };
   const [isbnBusy, setIsbnBusy] = useState(false);
-  const sec = {background:C.paper,borderRadius:20,border:`1px solid ${C.border}`,padding:"18px 16px 6px",marginBottom:14};
+  const sec = {borderTop:`1px solid ${C.border}`,padding:"22px 0 6px",animation:"fadeUp .3s ease both"};
   const secTitle = (icon, title, sub) => (
     <div style={{marginBottom:14}}>
       <h3 style={{display:"flex",alignItems:"center",gap:8,fontFamily:HEAD,fontSize:20,fontWeight:700,color:C.ink}}><span style={{width:32,height:32,borderRadius:10,background:C.tealL,color:C.accent,display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name={icon} size={18} stroke={2}/></span>{title}</h3>
@@ -973,6 +958,7 @@ function AddBook({ user, onDone, toast_, coords, onNeedPhone, onUserUpdate }) {
   );
   const MODE_HINT = { sell:"מציעים מחיר", lend:"משאילים לזמן מוגבל", swap:"מחליפים בספר אחר", give:"נותנים בחינם" };
   const CONDITIONS = ["כמו חדש","טוב מאוד","טוב","שימוש רב"];
+  const [formOpen, setFormOpen] = useState(false);
   const [isSet, setIsSet] = useState(false);
   const [setVal, setSetVal] = useState(null);
   const setData = isSet ? setPayload(setVal) : null;
@@ -1202,6 +1188,7 @@ function AddBook({ user, onDone, toast_, coords, onNeedPhone, onUserUpdate }) {
     </div>
   );
 
+  const showForm = step==="manual" || formOpen || !!(fp || bp || form.title);
   return (
     <div className="step-leaves" style={{animation:"fadeUp .2s ease"}}>
       <div style={{display:"flex",alignItems:"center",gap:4,margin:"10px 0 8px"}}>
@@ -1210,20 +1197,23 @@ function AddBook({ user, onDone, toast_, coords, onNeedPhone, onUserUpdate }) {
       </div>
 
       {step === "camera" && (
-        <div style={{marginBottom:14}}>
-          <div style={{display:"flex",marginBottom:10}}>
-            <CoverSlot label="הכריכה הקדמית" sub="מניחים את הספר על משטח, במקום מואר, וממלאים את המסגרת" icon="novel" preview={form.thumbnail||fp} loading={fl||isbnBusy} onFile={scanFront} badge={coverNote}/>
+        <div style={{marginBottom:18}}>
+          <p style={{fontSize:15,color:"#3E4C57",lineHeight:1.5,marginBottom:18}}>מניחים את הספר על משטח במקום מואר, וממלאים את המסגרת. את השם, המחבר והתקציר נמלא בשבילכם.</p>
+          <div style={{display:"flex",justifyContent:"center",alignItems:"flex-end",gap:8}}>
+            <CoverSlot label="כריכה קדמית" preview={form.thumbnail||fp} loading={fl||isbnBusy} onFile={scanFront} badge={coverNote}/>
+            <CoverSlot small label="גב הספר" sub="מומלץ · לתקציר" preview={bp} loading={bl} onFile={scanBack}/>
           </div>
-          <CoverSlot row label="גב הספר (מומלץ)" sub="מוסיף את התקציר אוטומטית" icon="doc" preview={bp} loading={bl} onFile={scanBack}/>
           {(fp||bp) && !fl && !bl && (
-            <div role="status" style={{display:"flex",alignItems:"center",gap:8,background:C.tealL,borderRadius:14,padding:"12px 14px",fontSize:14,color:"#3D5A26",fontWeight:600,marginTop:10}}>
-              <Icon name="check" size={18} stroke={2.4}/>הפרטים מולאו למטה. כדאי לעבור עליהם רגע
+            <div role="status" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:6,fontSize:14,color:"#3D5A26",fontWeight:600,marginTop:12}}>
+              <Icon name="check" size={17} stroke={2.4}/>הפרטים מולאו. כדאי לעבור עליהם רגע
             </div>
           )}
+          {!showForm && <button type="button" onClick={()=>setFormOpen(true)} style={{display:"block",margin:"14px auto 0",background:"none",border:"none",color:C.muted,fontSize:14,textDecoration:"underline",textUnderlineOffset:4,cursor:"pointer",minHeight:44}}>אין כריכה לצלם? מקלידים את הפרטים</button>}
         </div>
       )}
 
       {/* טופס פרטי ספר */}
+      {showForm && <>
       <div style={sec}>
         {secTitle("novel","על הספר")}
         <Inp label="שם הספר" required value={form.title} onChange={upd("title")} placeholder="שם הספר" icon="novel"/>
@@ -1307,6 +1297,7 @@ function AddBook({ user, onDone, toast_, coords, onNeedPhone, onUserUpdate }) {
         setPreview(true);}} style={{width:"100%",minHeight:54,borderRadius:99,fontSize:16,marginBottom:24,boxShadow:"0 8px 20px rgba(82,114,54,.25)"}}>
         <span style={{display:"inline-flex",alignItems:"center",gap:8}}>המשך לתצוגה מקדימה<Icon name="forward" size={19} stroke={2.2}/></span>
       </Btn>
+      </>}
     </div>
   );
 }
