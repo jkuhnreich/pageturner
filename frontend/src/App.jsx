@@ -750,7 +750,7 @@ function CropSheet({ file, onDone, onClose }) {
 }
 
 // משבצת צילום: מצלמה מובנית (עם מסגרת) או גלריה
-function CoverSlot({ label, sub, icon, preview, loading, onFile, badge }) {
+function CoverSlot({ label, sub, icon, preview, loading, onFile, badge, row }) {
   const camRef = useRef(), galRef = useRef();
   const [cam, setCam] = useState(false);
   const [cropFile, setCropFile] = useState(null);
@@ -762,35 +762,56 @@ function CoverSlot({ label, sub, icon, preview, loading, onFile, badge }) {
   // במחשב (עכבר) לא פותחים מצלמת רשת: בוחרים קובץ, ואז חיתוך
   const desktop = typeof matchMedia !== "undefined" && !matchMedia("(pointer: coarse)").matches;
   const openCam = () => canLiveCamera() && !desktop ? setCam(true) : camRef.current.click();
-  const pill = {display:"inline-flex",alignItems:"center",gap:4,fontSize:12,fontWeight:700,padding:"6px 10px",borderRadius:9,cursor:"pointer",border:"none"};
-  return (
-    <div onDragOver={e=>{e.preventDefault();setOver(true);}} onDragLeave={()=>setOver(false)} onDrop={onDrop}
-      style={{flex:1,border:`2px dashed ${preview||over?C.accent:C.border}`,borderRadius:16,minHeight:170,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",background:preview||over?C.tealL:C.white,overflow:"hidden",position:"relative"}}>
+  const pill = {display:"inline-flex",alignItems:"center",justifyContent:"center",gap:6,fontSize:14,fontWeight:600,minHeight:44,padding:"0 16px",borderRadius:99,cursor:"pointer",border:"none"};
+  const inputs = <>
       {cam && <CameraSheet mode="cover" onClose={()=>setCam(false)} onFallback={()=>{setCam(false);camRef.current.click();}} onCapture={f=>{setCam(false);onFile(f);}}/>}
       <input ref={camRef} type="file" accept="image/*" capture="environment" style={{display:"none"}} onChange={handleGallery}/>
       <input ref={galRef} type="file" accept="image/*" style={{display:"none"}} onChange={handleGallery}/>
       {cropFile && <CropSheet file={cropFile} onClose={()=>setCropFile(null)} onDone={f=>{setCropFile(null);onFile(f);}}/>}
+  </>;
+  // שורה קומפקטית (גב הספר, לא חובה)
+  if (row) return (
+    <div onDragOver={e=>{e.preventDefault();setOver(true);}} onDragLeave={()=>setOver(false)} onDrop={onDrop}
+      style={{display:"flex",alignItems:"center",gap:12,padding:12,borderRadius:16,border:`1px solid ${preview||over?C.accent:C.border}`,background:preview||over?C.tealL:"#fff"}}>
+      {inputs}
+      <div style={{width:52,height:70,borderRadius:10,overflow:"hidden",flexShrink:0,background:C.bg,display:"flex",alignItems:"center",justifyContent:"center",color:C.accent,position:"relative"}}>
+        {loading ? <Spinner/> : preview ? <img src={preview} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/> : <Icon name={icon} size={24} stroke={1.8}/>}
+      </div>
+      <div style={{flex:1,minWidth:0}}>
+        <div style={{fontSize:15,fontWeight:600,color:C.ink}}>{label}</div>
+        <div style={{fontSize:13,color:C.muted,marginTop:2,lineHeight:1.4}}>{loading?"קוראים את התקציר...":preview?"נקלט ✓ אפשר להחליף":sub}</div>
+      </div>
+      <div style={{display:"flex",gap:6,flexShrink:0}}>
+        <button onClick={openCam} aria-label={`צילום ${label}`} style={{...pill,width:44,padding:0,background:C.accent,color:"#fff"}}><Icon name="camera" size={19}/></button>
+        <button onClick={()=>galRef.current.click()} aria-label={`${label} מהגלריה`} style={{...pill,width:44,padding:0,background:"#fff",color:C.ink,border:`1px solid ${C.border}`}}><Icon name="image" size={19}/></button>
+      </div>
+    </div>
+  );
+  return (
+    <div onDragOver={e=>{e.preventDefault();setOver(true);}} onDragLeave={()=>setOver(false)} onDrop={onDrop}
+      style={{flex:1,border:`1.5px dashed ${preview||over?C.accent:"#C9C4B9"}`,borderRadius:20,minHeight:preview?320:250,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",background:over?C.tealL:"#fff",overflow:"hidden",position:"relative",transition:"border-color .18s,background .18s"}}>
+      {inputs}
       {loading
-        ? <div style={{textAlign:"center",padding:10}}><Spinner/><div style={{fontSize:12,color:C.muted,marginTop:8,fontWeight:600}}>מזהים את הספר ומיישרים את הכריכה...</div></div>
+        ? <div role="status" style={{textAlign:"center",padding:16}}><Spinner size="large"/><div style={{fontSize:14,color:C.muted,marginTop:12,fontWeight:600}}>מזהים את הספר ומיישרים את הכריכה...</div></div>
         : preview
           ? <>
-              <img src={preview} alt="" style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover"}}/>
-              <div style={{position:"absolute",inset:0,background:"linear-gradient(to top, rgba(0,0,0,.65), rgba(0,0,0,.05) 60%)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"flex-end",padding:10}}>
-                {badge && <div style={{position:"absolute",top:8,right:8,background:"#fff",color:C.accent,fontSize:11,fontWeight:700,padding:"3px 8px",borderRadius:99,display:"flex",alignItems:"center",gap:3}}><Icon name="check" size={12} stroke={2.6}/>{badge}</div>}
-                <div style={{display:"flex",gap:6}}>
-                  <button onClick={openCam} style={{...pill,background:"rgba(255,255,255,.9)",color:C.ink}}><Icon name="camera" size={14}/>שוב</button>
-                  <button onClick={()=>galRef.current.click()} style={{...pill,background:"rgba(255,255,255,.9)",color:C.ink}}><Icon name="image" size={14}/>גלריה</button>
-                </div>
+              <div aria-hidden="true" style={{position:"absolute",inset:0,background:`url(${preview}) center/cover`,filter:"blur(18px) saturate(1.1)",transform:"scale(1.2)",opacity:.45}}/>
+              <img src={preview} alt="" style={{position:"relative",height:250,maxWidth:"80%",objectFit:"contain",borderRadius:10,boxShadow:"0 10px 26px rgba(30,45,61,.28)"}}/>
+              {badge && <div style={{position:"absolute",top:12,right:12,background:"#fff",color:C.accent,fontSize:12,fontWeight:700,padding:"5px 10px",borderRadius:99,display:"flex",alignItems:"center",gap:4,boxShadow:"0 2px 8px rgba(0,0,0,.12)"}}><Icon name="check" size={13} stroke={2.6}/>{badge}</div>}
+              <div style={{position:"relative",display:"flex",gap:8,marginTop:14}}>
+                <button onClick={openCam} style={{...pill,background:"rgba(255,255,255,.95)",color:C.ink,boxShadow:"0 2px 8px rgba(0,0,0,.12)"}}><Icon name="camera" size={17}/>צילום חוזר</button>
+                <button onClick={()=>galRef.current.click()} style={{...pill,background:"rgba(255,255,255,.95)",color:C.ink,boxShadow:"0 2px 8px rgba(0,0,0,.12)"}}><Icon name="image" size={17}/>גלריה</button>
               </div>
             </>
-          : <div style={{textAlign:"center",padding:"0 10px"}}>
-              <div style={{color:C.accent,display:"flex",justifyContent:"center",marginBottom:6}}><Icon name={icon} size={30}/></div>
-              <div style={{fontSize:13,fontWeight:700,color:C.ink,marginBottom:2}}>{label}</div>
-              <div style={{fontSize:11,color:C.muted,marginBottom:10}}>{sub}</div>
-              <div style={{display:"flex",gap:6,justifyContent:"center"}}>
-                <button onClick={openCam} style={{...pill,background:C.ink,color:"#fff"}}><Icon name="camera" size={14}/>צילום</button>
-                <button onClick={()=>galRef.current.click()} style={{...pill,background:C.bg,color:C.ink}}><Icon name="image" size={14}/>גלריה</button>
+          : <div style={{textAlign:"center",padding:"20px 16px"}}>
+              <div style={{width:76,height:76,borderRadius:"50%",background:C.tealL,color:C.accent,display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 12px"}}><Icon name="camera" size={34} stroke={1.7}/></div>
+              <div style={{fontSize:17,fontWeight:700,color:C.ink,marginBottom:4}}>{label}</div>
+              <div style={{fontSize:14,color:C.muted,marginBottom:16,lineHeight:1.5}}>{sub}</div>
+              <div style={{display:"flex",gap:8,justifyContent:"center",flexWrap:"wrap"}}>
+                <button onClick={openCam} className="btn-p" style={pill}><Icon name="camera" size={18}/>צילום</button>
+                <button onClick={()=>galRef.current.click()} style={{...pill,background:"#fff",color:C.ink,border:`1px solid ${C.ink}`}}><Icon name="image" size={18}/>מהגלריה</button>
               </div>
+              {desktop && <div style={{fontSize:12.5,color:C.muted,marginTop:12}}>אפשר גם לגרור תמונה לכאן</div>}
             </div>
       }
     </div>
@@ -827,6 +848,15 @@ function AddBook({ user, onDone, toast_, coords, onNeedPhone, onUserUpdate }) {
     if (!form.thumbnail) setFp(URL.createObjectURL(file));
   };
   const [isbnBusy, setIsbnBusy] = useState(false);
+  const sec = {background:C.paper,borderRadius:20,border:`1px solid ${C.border}`,padding:"18px 16px 6px",marginBottom:14};
+  const secTitle = (icon, title, sub) => (
+    <div style={{marginBottom:14}}>
+      <h3 style={{display:"flex",alignItems:"center",gap:8,fontFamily:HEAD,fontSize:20,fontWeight:700,color:C.ink}}><span style={{width:32,height:32,borderRadius:10,background:C.tealL,color:C.accent,display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name={icon} size={18} stroke={2}/></span>{title}</h3>
+      {sub && <div style={{fontSize:13.5,color:C.muted,marginTop:4,lineHeight:1.5}}>{sub}</div>}
+    </div>
+  );
+  const MODE_HINT = { sell:"מציעים מחיר", lend:"משאילים לזמן מוגבל", swap:"מחליפים בספר אחר", give:"נותנים בחינם" };
+  const CONDITIONS = ["כמו חדש","טוב מאוד","טוב","שימוש רב"];
   const [isSet, setIsSet] = useState(false);
   const [setVal, setSetVal] = useState(null);
   const setData = isSet ? setPayload(setVal) : null;
@@ -959,14 +989,16 @@ function AddBook({ user, onDone, toast_, coords, onNeedPhone, onUserUpdate }) {
     const pb = { id: form.title, title: form.title, author: form.author, thumbnail: form.thumbnail || fp, mode: form.mode, price: form.price, setinfo: setData };
     return (
     <div style={{padding:"4px 0 20px",direction:"rtl",animation:"fadeUp .2s ease"}}>
-      <h2 style={{fontFamily:HEAD,fontSize:24,fontWeight:700,color:C.ink,textAlign:"center"}}>ככה זה ייראה</h2>
-      <div style={{fontSize:13,color:C.muted,textAlign:"center",marginTop:4,marginBottom:18}}>אפשר לחזור ולתקן לפני הפרסום</div>
-      <div style={{display:"flex",justifyContent:"center"}}>
-        <div style={{width:170}}><BookTile book={pb} onOpen={()=>{}} user={null}/></div>
+      <div className="leaves" style={{borderRadius:24,padding:"22px 16px 24px",margin:"16px 0 0",textAlign:"center",border:`1px solid ${C.border}`}}>
+        <h2 style={{fontFamily:HEAD,fontSize:26,fontWeight:700,color:C.ink}}>ככה זה ייראה על המדף</h2>
+        <div style={{fontSize:14,color:C.muted,marginTop:4,marginBottom:18}}>אפשר לחזור ולתקן לפני הפרסום</div>
+        <div style={{display:"flex",justifyContent:"center",textAlign:"right"}}>
+          <div style={{width:180}}><BookTile book={pb} onOpen={()=>{}} user={null}/></div>
+        </div>
       </div>
       {form.summary && <div className="clamp4" style={{fontSize:13.5,color:C.muted,lineHeight:1.7,margin:"16px 8px 0",textAlign:"center"}}>{form.summary}</div>}
       {/* תמונה של העותק עצמו: הקונה רואה את המצב האמיתי */}
-      <div style={{display:"flex",alignItems:"center",gap:12,background:"#fff",border:`1px solid ${C.border}`,borderRadius:16,padding:12,margin:"18px 0 14px"}}>
+      <div style={{display:"flex",alignItems:"center",gap:12,background:C.paper,border:`1px solid ${C.border}`,borderRadius:16,padding:12,margin:"16px 0 14px"}}>
         <div style={{width:54,height:72,borderRadius:10,overflow:"hidden",background:C.bg,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,color:C.faint}}>
           {(copyPreview || (frontFile && fp)) ? <img src={copyPreview || fp} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/> : <Icon name="camera" size={22}/>}
         </div>
@@ -974,22 +1006,22 @@ function AddBook({ user, onDone, toast_, coords, onNeedPhone, onUserUpdate }) {
           <div style={{fontSize:14,fontWeight:700,color:C.ink}}>צילום של העותק שלך</div>
           <div style={{fontSize:12,color:C.muted,marginTop:2}}>{frontFile ? "יוצג בדף הספר לצד הכריכה" : "מומלץ: מראה את המצב האמיתי של הספר"}</div>
         </div>
-        <button onClick={()=>copyInputRef.current.click()} style={{padding:"8px 12px",borderRadius:10,border:"none",background:C.ink,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>{frontFile?"החלפה":"הוספה"}</button>
+        <button onClick={()=>copyInputRef.current.click()} className="btn-s" style={{minHeight:44,padding:"0 16px",borderRadius:99,fontSize:14,fontWeight:600,cursor:"pointer"}}>{frontFile?"החלפה":"הוספה"}</button>
         <input ref={copyInputRef} type="file" accept="image/*" style={{display:"none"}} onChange={e=>{
           const file = e.target.files[0]; e.target.value = "";
           if (file) setCopyCrop(file);
         }}/>
         {copyCrop && <CropSheet file={copyCrop} onClose={()=>setCopyCrop(null)} onDone={f=>{setCopyCrop(null);applyCopyPhoto(f);}}/>}
       </div>
-      {needPhone && <div style={{background:C.white,border:`1px solid ${C.border}`,borderRadius:16,padding:"14px 12px 2px",marginBottom:14}}>
+      {needPhone && <div style={{background:C.paper,border:`1px solid ${C.border}`,borderRadius:16,padding:"14px 12px 2px",marginBottom:14}}>
         <div style={{fontSize:14,fontWeight:700,color:C.ink,marginBottom:4}}>איך יפנו אליך?</div>
         <div style={{fontSize:12,color:C.muted,lineHeight:1.6,marginBottom:10}}>המספר נשמר בפרופיל שלך ומוצג רק למשתמשים רשומים שמתעניינים בספר</div>
         <Inp label="טלפון" required value={newPhone} onChange={e=>setNewPhone(e.target.value)} placeholder="050-0000000" inputMode="tel" type="tel" icon="phone" autoComplete="tel"/>
       </div>}
       <div style={{display:"flex",gap:10}}>
-        <Btn variant="outline" onClick={()=>setPreview(false)} style={{flex:1,padding:"14px",borderRadius:14}}>עריכה</Btn>
-        <Btn variant="accent" onClick={save} disabled={saving} style={{flex:2,padding:"14px",borderRadius:14,fontSize:15}}>
-          {saving ? <><Spinner/> מפרסם...</> : "פרסום למדף"}
+        <Btn variant="outline" onClick={()=>setPreview(false)} style={{flex:1,minHeight:52,borderRadius:99}}><span style={{display:"inline-flex",alignItems:"center",gap:6}}><Icon name="pencil" size={17}/>עריכה</span></Btn>
+        <Btn variant="accent" onClick={save} disabled={saving} style={{flex:2,minHeight:52,borderRadius:99,fontSize:16}}>
+          {saving ? <span style={{display:"inline-flex",alignItems:"center",gap:8}}><Spinner/> מפרסם...</span> : <span style={{display:"inline-flex",alignItems:"center",gap:8}}><Icon name="check" size={19} stroke={2.4}/>פרסום למדף</span>}
         </Btn>
       </div>
     </div>
@@ -997,10 +1029,10 @@ function AddBook({ user, onDone, toast_, coords, onNeedPhone, onUserUpdate }) {
   }
 
   if (step === "gps") return (
-    <div style={{animation:"fadeUp .2s ease",textAlign:"center",padding:"24px 16px"}}>
-      <div style={{width:76,height:76,borderRadius:24,background:C.tealL,color:C.accent,display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 16px"}}><Icon name="pin" size={38} stroke={1.7}/></div>
-      <div style={{fontSize:17,fontWeight:800,color:C.ink,marginBottom:10}}>איפה הספר נמצא?</div>
-      <div style={{fontSize:13,color:C.muted,lineHeight:1.7,marginBottom:24}}>
+    <div className="leaves" style={{animation:"fadeUp .2s ease",textAlign:"center",padding:"32px 20px 24px",margin:"16px 0",borderRadius:24,border:`1px solid ${C.border}`}}>
+      <div style={{width:96,height:96,borderRadius:"50%",background:"#fff",color:C.accent,display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 18px",boxShadow:"0 8px 22px rgba(82,114,54,.18)"}}><Icon name="pin" size={44} stroke={1.6}/></div>
+      <h2 style={{fontFamily:HEAD,fontSize:26,fontWeight:700,color:C.ink,marginBottom:10}}>איפה הספר נמצא?</h2>
+      <div style={{fontSize:15,color:"#3E4C57",lineHeight:1.7,marginBottom:24,maxWidth:420,marginInline:"auto"}}>
         כדי שאנשים בסביבתך יוכלו למצוא את הספר, נבקש גישה למיקומך המשוער.<br/>
         המיקום משמש רק להצגת הספר לאנשים קרובים — לא נשמר בפרופיל שלך.
       </div>
@@ -1017,63 +1049,67 @@ function AddBook({ user, onDone, toast_, coords, onNeedPhone, onUserUpdate }) {
           );
         }
         setStep("choose");
-      }} style={{width:"100%",padding:"14px",marginBottom:10,fontSize:15}}>
-        📍 אפשר מיקום משוער
+      }} style={{width:"100%",maxWidth:420,minHeight:52,borderRadius:99,marginBottom:6,fontSize:16}}>
+        <span style={{display:"inline-flex",alignItems:"center",gap:8}}><Icon name="pin" size={19}/>אפשר מיקום משוער</span>
       </Btn>
-      <button onClick={()=>setStep("choose")} style={{background:"none",border:"none",color:C.muted,fontSize:13,cursor:"pointer",textDecoration:"underline"}}>
+      <div><button onClick={()=>setStep("choose")} style={{background:"none",border:"none",color:C.muted,fontSize:14,cursor:"pointer",textDecoration:"underline",textUnderlineOffset:4,minHeight:44}}>
         דלג (הספר יוצג ללא מרחק)
-      </button>
+      </button></div>
     </div>
   );
 
   if (step === "choose") return (
-    <div style={{animation:"fadeUp .2s ease"}}>
-      <h2 style={{fontFamily:HEAD,fontSize:26,fontWeight:700,color:C.ink,marginBottom:4}}>ספר חדש למדף</h2>
-      <div style={{fontSize:14,color:C.muted,marginBottom:18}}>הדרך הכי מהירה: לצלם את הכריכה</div>
-      <button className="press" onClick={()=>setStep("camera")} style={{width:"100%",display:"flex",alignItems:"center",gap:14,padding:"18px 16px",borderRadius:20,border:"none",background:"linear-gradient(135deg,#2F4858,#1E2D3D)",color:"#fff",cursor:"pointer",textAlign:"right",marginBottom:12,boxShadow:"0 10px 24px rgba(30,45,61,.25)"}}>
-        <span style={{width:52,height:52,borderRadius:16,background:"rgba(255,255,255,.12)",display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name="scan" size={28}/></span>
+    <div style={{animation:"fadeUp .2s ease",paddingTop:16}}>
+      <div className="leaves" style={{position:"relative",overflow:"hidden",borderRadius:24,padding:"24px 18px 22px",border:`1px solid ${C.border}`,marginBottom:14}}>
+        <img src="/img/empty-books.webp" alt="" width="112" height="112" style={{position:"absolute",left:6,bottom:-6,opacity:.95}}/>
+        <div style={{position:"relative",maxWidth:"68%"}}>
+          <h2 style={{fontFamily:HEAD,fontSize:28,fontWeight:700,color:C.ink,lineHeight:1.2}}>ספר חדש למדף</h2>
+          <p style={{fontSize:15,color:"#3E4C57",marginTop:6,lineHeight:1.5}}>עוד ספר שימצא קורא חדש בשכונה. זה לוקח פחות מדקה.</p>
+        </div>
+        <ol style={{position:"relative",listStyle:"none",display:"flex",gap:6,marginTop:18,flexWrap:"wrap",maxWidth:"72%"}}>
+          {[["מצלמים"],["בודקים"],["מפרסמים"]].map(([l],i)=>(
+            <li key={l} style={{display:"flex",alignItems:"center",gap:5,fontSize:13,fontWeight:600,color:C.ink,background:"rgba(255,255,255,.75)",border:`1px solid ${C.border}`,borderRadius:99,padding:"5px 10px"}}><span style={{color:C.accent,fontWeight:700}}>{i+1}</span>{l}</li>
+          ))}
+        </ol>
+      </div>
+      <button className="press btn-p" onClick={()=>setStep("camera")} style={{width:"100%",display:"flex",alignItems:"center",gap:14,padding:"18px 16px",borderRadius:20,cursor:"pointer",textAlign:"right",marginBottom:10,boxShadow:"0 10px 24px rgba(82,114,54,.28)"}}>
+        <span style={{width:56,height:56,borderRadius:"50%",background:"rgba(255,255,255,.18)",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Icon name="camera" size={28}/></span>
         <span style={{flex:1}}>
-          <span style={{display:"block",fontSize:17,fontWeight:700}}>סריקת כריכה</span>
-          <span style={{display:"block",fontSize:13,opacity:.75,marginTop:3}}>מצלמים, והשם, המחבר וההוצאה מתמלאים לבד</span>
+          <span style={{display:"block",fontSize:18,fontWeight:700}}>צילום הכריכה</span>
+          <span style={{display:"block",fontSize:14,opacity:.88,marginTop:3,lineHeight:1.4}}>השם, המחבר וההוצאה מתמלאים לבד</span>
         </span>
-        <Icon name="forward" size={20}/>
+        <Icon name="forward" size={22}/>
       </button>
-      <button className="press" onClick={()=>setStep("manual")} style={{width:"100%",display:"flex",alignItems:"center",gap:14,padding:"16px",borderRadius:20,border:`1px solid ${C.border}`,background:"#fff",color:C.ink,cursor:"pointer",textAlign:"right"}}>
-        <span style={{width:52,height:52,borderRadius:16,background:C.bg,display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name="pencil" size={24}/></span>
-        <span style={{flex:1}}>
-          <span style={{display:"block",fontSize:16,fontWeight:700}}>הזנה ידנית</span>
-          <span style={{display:"block",fontSize:13,color:C.muted,marginTop:3}}>ממלאים את הפרטים בעצמכם</span>
-        </span>
-        <Icon name="forward" size={20} color={C.muted}/>
+      <button className="press" onClick={()=>setStep("manual")} style={{width:"100%",display:"flex",alignItems:"center",justifyContent:"center",gap:8,minHeight:52,borderRadius:16,border:`1px solid ${C.border}`,background:C.paper,color:C.ink,cursor:"pointer",fontSize:15,fontWeight:600}}>
+        <Icon name="pencil" size={18}/>מעדיפים להקליד? הזנה ידנית
       </button>
     </div>
   );
 
   return (
     <div style={{animation:"fadeUp .2s ease"}}>
-      <button onClick={()=>setStep("choose")} style={{background:C.bg,border:"none",borderRadius:9,padding:"6px 12px",cursor:"pointer",fontSize:13,marginBottom:14}}>
-        → חזרה
-      </button>
+      <div style={{display:"flex",alignItems:"center",gap:4,margin:"10px 0 8px"}}>
+        <button onClick={()=>setStep("choose")} aria-label="חזרה" style={{background:"none",border:"none",borderRadius:12,width:44,height:44,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",color:C.ink}}><Icon name="back" size={22} stroke={2}/></button>
+        <h2 style={{fontFamily:HEAD,fontSize:24,fontWeight:700,color:C.ink}}>{step==="camera"?"צלמו את הכריכה":"פרטי הספר"}</h2>
+      </div>
 
       {step === "camera" && (
-        <div style={{background:C.white,borderRadius:18,border:`1px solid ${C.border}`,padding:"16px",marginBottom:12}}>
-          <div style={{fontSize:14,fontWeight:700,color:C.ink,marginBottom:4}}>צלמו את שתי הכריכות</div>
-          <div style={{fontSize:12,color:C.muted,marginBottom:12}}>המערכת תחלץ את הפרטים ותזין לטופס אוטומטית</div>
-          <div style={{display:"flex",gap:10,marginBottom:10}}>
-            <CoverSlot label="כריכה קדמית" sub="שם · מחבר · הוצאה" icon="novel" preview={form.thumbnail||fp} loading={fl||isbnBusy} onFile={scanFront} badge={coverNote}/>
-            <CoverSlot label="גב הספר" sub="תקציר · ברקוד" icon="doc" preview={bp} loading={bl} onFile={scanBack}/>
+        <div style={{marginBottom:14}}>
+          <div style={{display:"flex",marginBottom:10}}>
+            <CoverSlot label="הכריכה הקדמית" sub="מניחים את הספר על משטח, במקום מואר, וממלאים את המסגרת" icon="novel" preview={form.thumbnail||fp} loading={fl||isbnBusy} onFile={scanFront} badge={coverNote}/>
           </div>
+          <CoverSlot row label="גב הספר (לא חובה)" sub="מוסיף תקציר אוטומטית" icon="doc" preview={bp} loading={bl} onFile={scanBack}/>
           {(fp||bp) && !fl && !bl && (
-            <div style={{background:C.tealL,borderRadius:10,padding:"9px 12px",fontSize:12,color:C.teal,fontWeight:600}}>
-              הפרטים מולאו בטופס למטה. כדאי לעבור עליהם רגע
+            <div role="status" style={{display:"flex",alignItems:"center",gap:8,background:C.tealL,borderRadius:14,padding:"12px 14px",fontSize:14,color:"#3D5A26",fontWeight:600,marginTop:10}}>
+              <Icon name="check" size={18} stroke={2.4}/>הפרטים מולאו למטה. כדאי לעבור עליהם רגע
             </div>
           )}
         </div>
       )}
 
       {/* טופס פרטי ספר */}
-      <div style={{background:C.white,borderRadius:18,border:`1px solid ${C.border}`,padding:"16px",marginBottom:12}}>
-        <div style={{fontSize:14,fontWeight:700,color:C.ink,marginBottom:14}}>פרטי הספר</div>
+      <div style={sec}>
+        {secTitle("novel","על הספר")}
         <Inp label="שם הספר" required value={form.title} onChange={upd("title")} placeholder="שם הספר" icon="novel"/>
         <Inp label="מחבר" value={form.author} onChange={upd("author")} placeholder="שם המחבר" icon="quill"/>
         <div style={{display:"flex",gap:10}}>
@@ -1081,10 +1117,16 @@ function AddBook({ user, onDone, toast_, coords, onNeedPhone, onUserUpdate }) {
           <div style={{flex:1}}><Inp label="שנה" value={form.year} onChange={upd("year")} placeholder="2024"/></div>
         </div>
         <TA label="תקציר" value={form.summary} onChange={upd("summary")} placeholder="תקציר הסיפור..."/>
-        <Inp label="מצב" value={form.condition} onChange={upd("condition")} placeholder="כמו חדש / טוב / שימוש רב" icon="sparkle"/>
+        <div role="group" aria-labelledby="cond-lbl" style={{marginBottom:14}}>
+          <div id="cond-lbl" style={{fontSize:14,fontWeight:600,color:C.ink,marginBottom:8}}>מצב הספר</div>
+          <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
+            {CONDITIONS.map(c=><button key={c} type="button" className="chip" aria-pressed={form.condition===c} onClick={()=>setForm(f=>({...f,condition:f.condition===c?"":c}))} style={{minHeight:40,padding:"0 14px",fontSize:14}}>{form.condition===c && <Icon name="check" size={15} stroke={2.4}/>}{c}</button>)}
+            {form.condition && !CONDITIONS.includes(form.condition) && <button type="button" className="chip" aria-pressed="true" onClick={()=>setForm(f=>({...f,condition:""}))} style={{minHeight:40,padding:"0 14px",fontSize:14}}><Icon name="check" size={15} stroke={2.4}/>{form.condition}</button>}
+          </div>
+        </div>
         <div style={{marginBottom:13}}>
-          <label htmlFor="genre-select" style={{display:"block",fontSize:13,fontWeight:600,color:C.muted,marginBottom:6}}>סוגה</label>
-          <select id="genre-select" value={form.genre} onChange={e=>setForm(f=>({...f,genre:e.target.value}))} style={{width:"100%",padding:"11px 14px",borderRadius:10,border:`1px solid ${C.border}`,fontSize:14,background:C.bg,direction:"rtl"}}>
+          <label htmlFor="genre-select" style={{display:"block",fontSize:14,fontWeight:600,color:C.ink,marginBottom:6}}>סוגה</label>
+          <select id="genre-select" value={form.genre} onChange={e=>setForm(f=>({...f,genre:e.target.value}))} style={{width:"100%",minHeight:48,padding:"0 14px",borderRadius:10,border:"1px solid #B9B3A6",fontSize:16,background:"#fff",color:C.ink,direction:"rtl"}}>
             <option value="">בחר סוגה (מומלץ)</option>
             {GENRES.map(([g])=><option key={g} value={g}>{g}</option>)}
           </select>
@@ -1093,36 +1135,45 @@ function AddBook({ user, onDone, toast_, coords, onNeedPhone, onUserUpdate }) {
       </div>
 
       {/* מה לעשות */}
-      <div style={{background:C.white,borderRadius:18,border:`1px solid ${C.border}`,padding:"16px",marginBottom:12}}>
-        <div style={{fontSize:14,fontWeight:700,color:C.ink,marginBottom:12}}>מה עושים עם הספר?</div>
-        <div style={{display:"flex",gap:8,marginBottom:12}}>
-          {Object.entries(MODES).map(([k,m])=>(
-            <button key={k} onClick={()=>setForm(f=>({...f,mode:k}))}
-              style={{flex:1,padding:"10px 3px",borderRadius:12,border:`2px solid ${form.mode===k?m.fg:C.border}`,background:form.mode===k?m.bg:C.bg,color:form.mode===k?m.fg:C.muted,fontSize:12,fontWeight:800,cursor:"pointer"}}>
-              <div style={{display:"flex",justifyContent:"center",marginBottom:4}}><Icon name={m.icon} size={22}/></div>{m.label}
-            </button>
-          ))}
+      <div style={sec}>
+        {secTitle("loop","איך הספר עובר הלאה?","אפשר לשנות אחר כך בכל רגע")}
+        <div role="radiogroup" aria-label="סוג העסקה" style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:10,marginBottom:14}}>
+          {Object.entries(MODES).map(([k,m])=>{
+            const on = form.mode===k;
+            return (
+              <button key={k} type="button" role="radio" aria-checked={on} className="press" onClick={()=>setForm(f=>({...f,mode:k}))}
+                style={{position:"relative",display:"flex",alignItems:"center",gap:10,padding:"14px 12px",borderRadius:16,textAlign:"right",cursor:"pointer",
+                  border:`1.5px solid ${on?C.accent:C.border}`,background:on?"#F1F5EB":"#fff",boxShadow:on?`inset 0 0 0 1px ${C.accent}`:"0 2px 6px rgba(30,45,61,.05)",transition:"all .18s"}}>
+                <span style={{width:40,height:40,borderRadius:12,background:m.bg,color:m.fg,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Icon name={m.icon} size={21} stroke={1.9}/></span>
+                <span style={{minWidth:0}}>
+                  <span style={{display:"block",fontSize:15,fontWeight:700,color:C.ink}}>{m.label}</span>
+                  <span style={{display:"block",fontSize:12.5,color:C.muted,marginTop:1}}>{MODE_HINT[k]}</span>
+                </span>
+                {on && <span style={{position:"absolute",top:8,left:8,width:20,height:20,borderRadius:"50%",background:C.accent,color:"#fff",display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name="check" size={13} stroke={3}/></span>}
+              </button>
+            );
+          })}
         </div>
         {form.mode === "sell" && (
           <Inp label={setData?"מחיר לכל הסט (₪)":"מחיר (₪)"} type="number" value={form.price} onChange={upd("price")} placeholder="0" icon="tag"/>
         )}
         {form.mode === "lend" && (
           <div>
-            <div style={{fontSize:13,fontWeight:600,color:C.muted,marginBottom:6}}>תאריך החזרה</div>
-            <input type="date" value={form.lendUntil||""} onChange={e=>setForm(f=>({...f,lendUntil:e.target.value}))} min={new Date().toISOString().split("T")[0]} style={{width:"100%",padding:"11px 14px",borderRadius:10,border:`1px solid ${C.border}`,fontSize:15,background:C.bg}}/>
+            <label htmlFor="lend-until" style={{display:"block",fontSize:14,fontWeight:600,color:C.ink,marginBottom:6}}>תאריך החזרה</label>
+            <input id="lend-until" type="date" value={form.lendUntil||""} onChange={e=>setForm(f=>({...f,lendUntil:e.target.value}))} min={new Date().toISOString().split("T")[0]} style={{width:"100%",minHeight:48,padding:"0 14px",borderRadius:10,border:"1px solid #B9B3A6",fontSize:16,background:"#fff",color:C.ink,marginBottom:14}}/>
           </div>
         )}
         {form.mode === "swap" && (
           <Inp label="איזה ספר מחפש?" value={form.swapFor||""} onChange={e=>setForm(f=>({...f,swapFor:e.target.value}))} placeholder="שם ספר / נושא / סוגה" icon="search"/>
         )}
         {form.mode === "give" && (
-          <div style={{padding:"10px 12px",background:"#f0fdf4",borderRadius:10,fontSize:13,color:"#15803d",fontWeight:600}}>🎁 הספר יסומן כמסירה חינם — כל אחד יכול לבוא לקחת!</div>
+          <div style={{display:"flex",alignItems:"center",gap:8,padding:"12px 14px",background:MODES.give.bg,borderRadius:14,fontSize:14,color:MODES.give.fg,fontWeight:600,marginBottom:14}}><Icon name="gift" size={18}/>הספר יסומן למסירה בחינם. מתנה קטנה לשכנים.</div>
         )}
       </div>
 
       {/* סט כרכים: מוצע לאנציקלופדיות, ואפשר להפעיל לכל ספר */}
       {(form.genre === SET_GENRE || isSet) && (
-        <div style={{background:C.white,borderRadius:18,border:`1px solid ${C.border}`,padding:"16px",marginBottom:12}}>
+        <div style={{...sec,paddingBottom:16}}>
           <label style={{display:"flex",alignItems:"center",gap:10,cursor:"pointer",marginBottom:isSet?12:0}}>
             <input type="checkbox" checked={isSet} onChange={e=>setIsSet(e.target.checked)} style={{width:20,height:20,accentColor:C.accent}}/>
             <span style={{flex:1}}>
@@ -1137,8 +1188,8 @@ function AddBook({ user, onDone, toast_, coords, onNeedPhone, onUserUpdate }) {
       <Btn onClick={()=>{
         if(!form.title.trim()||(!form.author.trim()&&!setData))return toast_(isSet?"שם הסט הוא שדה חובה":"שם ספר ומחבר הם שדות חובה","warn");
         if(isSet&&!setData)return toast_("סמנו כמה כרכים יש בסט ואילו מהם יש לך","warn");
-        setPreview(true);}} style={{width:"100%",padding:"13px",borderRadius:13,marginBottom:24}}>
-        המשך לתצוגה מקדימה
+        setPreview(true);}} style={{width:"100%",minHeight:54,borderRadius:99,fontSize:16,marginBottom:24,boxShadow:"0 8px 20px rgba(82,114,54,.25)"}}>
+        <span style={{display:"inline-flex",alignItems:"center",gap:8}}>המשך לתצוגה מקדימה<Icon name="forward" size={19} stroke={2.2}/></span>
       </Btn>
     </div>
   );
