@@ -144,6 +144,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .hero>*{position:relative}
 .hero>picture{position:static}
 .leaves{background:#F6F0E5 url(/img/leaves-mobile.webp) left top/cover no-repeat}
+.step-leaves{margin:0 -16px;padding:0 16px;background:linear-gradient(180deg,rgba(246,242,234,0) 0%,rgba(246,242,234,0) 260px,var(--pt-bg) 520px),url(/img/leaves-mobile.webp) left top/100% auto no-repeat}
+@media (min-width:600px){.step-leaves{margin:0 -24px;padding:0 24px}}
+@media (min-width:700px){.step-leaves{background:linear-gradient(180deg,rgba(246,242,234,0) 0%,rgba(246,242,234,0) 220px,var(--pt-bg) 480px),url(/img/leaves-wide.webp) left top/100% auto no-repeat}}
 @media (min-width:700px){.leaves{background-image:url(/img/leaves-wide.webp)}}
 .mtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px;max-width:640px}
 .mtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:82px;padding:10px 4px;border-radius:16px;background:var(--pt-surface);border:1px solid var(--pt-border);box-shadow:0 2px 8px rgb(30 45 61 / 6%);font-size:14px;font-weight:600;color:var(--pt-ink);cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s}
@@ -1200,7 +1203,7 @@ function AddBook({ user, onDone, toast_, coords, onNeedPhone, onUserUpdate }) {
   );
 
   return (
-    <div style={{animation:"fadeUp .2s ease"}}>
+    <div className="step-leaves" style={{animation:"fadeUp .2s ease"}}>
       <div style={{display:"flex",alignItems:"center",gap:4,margin:"10px 0 8px"}}>
         <button onClick={()=>setStep("choose")} aria-label="חזרה" style={{background:"none",border:"none",borderRadius:12,width:44,height:44,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",color:C.ink}}><Icon name="back" size={22} stroke={2}/></button>
         <h2 style={{fontFamily:HEAD,fontSize:24,fontWeight:700,color:C.ink}}>{step==="camera"?"צלמו את הכריכה":"פרטי הספר"}</h2>
@@ -1211,7 +1214,7 @@ function AddBook({ user, onDone, toast_, coords, onNeedPhone, onUserUpdate }) {
           <div style={{display:"flex",marginBottom:10}}>
             <CoverSlot label="הכריכה הקדמית" sub="מניחים את הספר על משטח, במקום מואר, וממלאים את המסגרת" icon="novel" preview={form.thumbnail||fp} loading={fl||isbnBusy} onFile={scanFront} badge={coverNote}/>
           </div>
-          <CoverSlot row label="גב הספר (לא חובה)" sub="מוסיף תקציר אוטומטית" icon="doc" preview={bp} loading={bl} onFile={scanBack}/>
+          <CoverSlot row label="גב הספר (מומלץ)" sub="מוסיף את התקציר אוטומטית" icon="doc" preview={bp} loading={bl} onFile={scanBack}/>
           {(fp||bp) && !fl && !bl && (
             <div role="status" style={{display:"flex",alignItems:"center",gap:8,background:C.tealL,borderRadius:14,padding:"12px 14px",fontSize:14,color:"#3D5A26",fontWeight:600,marginTop:10}}>
               <Icon name="check" size={18} stroke={2.4}/>הפרטים מולאו למטה. כדאי לעבור עליהם רגע
