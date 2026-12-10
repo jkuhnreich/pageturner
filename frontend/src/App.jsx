@@ -522,6 +522,7 @@ const canLiveCamera = () => typeof navigator !== "undefined" && !!navigator.medi
 const canDetectBarcode = () => typeof window !== "undefined" && "BarcodeDetector" in window;
 
 function CameraSheet({ mode = "cover", onCapture, onBarcode, onFallback, onClose }) {
+  useBackClose(true, onClose);
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const [ready, setReady] = useState(false);
@@ -635,6 +636,7 @@ function CameraSheet({ mode = "cover", onCapture, onBarcode, onFallback, onClose
 
 // ── חיתוך תמונה מהגלריה: מסמנים את הספר הרצוי מתוך תמונה עם כמה ספרים ──
 function CropSheet({ file, onDone, onClose }) {
+  useBackClose(true, onClose);
   const [url, setUrl] = useState(null);
   const imgRef = useRef(null);
   const drag = useRef(null);
@@ -937,6 +939,8 @@ function AddBook({ user, onDone, toast_, coords, onNeedPhone, onUserUpdate }) {
   });
   const [saving, setSaving] = useState(false);
   const [preview, setPreview] = useState(false);
+  useBackClose(step === "camera" || step === "manual", () => setStep("choose"));
+  useBackClose(preview, () => setPreview(false));
   const [coverNote, setCoverNote] = useState("");
   const [barcodeCam, setBarcodeCam] = useState(false);
   const barcodeInputRef = useRef(null);
@@ -1865,9 +1869,54 @@ const LEGAL = {
 
 // דיאלוג נגיש: פוקוס נכנס לחלון, Escape סוגר, והפוקוס חוזר למקום שממנו נפתח
 const dialogStack = [];
-function useDialog(onClose) {
+// ── כפתור "חזרה" של הטלפון/הדפדפן ─────────────────────────
+// כל חלון שנפתח מוסיף רשומה להיסטוריה, כך ש"חזרה" סוגר אותו במקום לצאת מהעמוד.
+// סגירה רגילה (X / רקע) מוחקת את הרשומה. עמודים (ספר, פרופיל, לשונית) נשמרים בכתובת עצמה.
+const ovStack = [];
+const navIgnore = { n: 0 };
+// חלון שנסגר וחלון אחר שנפתח באותו רגע (למשל מתפריט לחלון אחר) חולקים רשומה אחת,
+// אז הסגירה נדחית לרגע ומתבטלת אם נפתח חלון חדש בינתיים
+let ovPendingBack = 0, ovFlushTimer = null;
+const ovFlush = () => {
+  ovFlushTimer = null;
+  const n = ovPendingBack; ovPendingBack = 0;
+  if (n > 0 && window.history.state?.ov) { navIgnore.n++; window.history.go(-n); }
+};
+function useBackClose(open, onClose) {
+  const cb = useRef(onClose); cb.current = onClose;
+  useEffect(() => {
+    if (!open) return;
+    const entry = { close: () => cb.current?.() };
+    ovStack.push(entry);
+    if (ovPendingBack > 0) ovPendingBack--; // משתמשים ברשומה של החלון שנסגר
+    else { try { window.history.pushState({ pt: 1, ov: 1 }, "", window.location.href); } catch {} }
+    return () => {
+      const i = ovStack.indexOf(entry);
+      if (i < 0) return; // נסגר בכפתור חזרה, הרשומה כבר ירדה
+      ovStack.splice(i, 1);
+      if (window.history.state?.ov) { ovPendingBack++; if (!ovFlushTimer) ovFlushTimer = setTimeout(ovFlush, 0); }
+    };
+  }, [open]);
+}
+// כתובת לכל מצב: ?tab=…&user=…&book=…
+const navUrl = ({ tab, user, book }) => {
+  const q = new URLSearchParams();
+  if (tab && tab !== "search") q.set("tab", tab);
+  if (user) q.set("user", user);
+  if (book) q.set("book", book);
+  const s = q.toString(); return s ? `/?${s}` : "/";
+};
+const navPush = st => {
+  // מעבר עמוד מתוך חלון פתוח: מחליפים את רשומת החלון, כדי ש"חזרה" יחזיר לעמוד שמתחת
+  if (window.history.state?.ov && ovStack.length) window.history.replaceState({ pt: 1 }, "", navUrl(st));
+  else window.history.pushState({ pt: 1 }, "", navUrl(st));
+};
+const navReplace = st => window.history.replaceState(window.history.state, "", navUrl(st));
+
+function useDialog(onClose, { history = true } = {}) {
   const ref = useRef(null);
   const close = useRef(onClose); close.current = onClose;
+  useBackClose(history, onClose);
   useEffect(() => {
     const prev = document.activeElement;
     const me = {}; dialogStack.push(me);
@@ -1948,19 +1997,6 @@ export default function App() {
     return () => window.removeEventListener("appinstalled", onInstall);
   }, []);
 
-  useEffect(() => {
-    const handlePop = () => {
-      const p = new URLSearchParams(window.location.search);
-      const uid = p.get("user");
-      const t = p.get("tab") || "search";
-      const bid = p.get("book");
-      setViewUserId(uid || null);
-      setTab(t);
-      if (!bid) setViewBook(null);
-    };
-    window.addEventListener("popstate", handlePop);
-    return () => window.removeEventListener("popstate", handlePop);
-  }, []);
 
   const [screen, setScreen] = useState(() => {
     if (new URLSearchParams(window.location.search).has("admin")) return "admin";
@@ -2112,13 +2148,30 @@ export default function App() {
       toast_(e.message, "err");
     }
   }, [favIds, isGuest, user?.id, toast_]);
-  const openBook = useCallback(b => { setViewBook(b); api.track("book_view", { bookId: b.id, title: b.title }); }, []);
+  const tabRef = useRef("search");
+  const openBook = useCallback(b => {
+    if (!overlayRef.current) listY.current = window.scrollY;
+    setViewBook(b); setViewUserId(null);
+    navPush({ tab: tabRef.current, book: b.id });
+    api.track("book_view", { bookId: b.id, title: b.title });
+  }, []);
+  // סגירת עמוד: אם פתחנו אותו מתוך האתר חוזרים אחורה, ואם נכנסו מקישור ישיר עוברים לעמוד הלשונית
+  const closePage = useCallback(() => {
+    if (window.history.state?.pt && !window.history.state?.ov) window.history.back();
+    else { setViewBook(null); setViewUserId(null); navReplace({ tab: tabRef.current }); }
+  }, []);
+  const openUser = useCallback(id => {
+    if (!overlayRef.current) listY.current = window.scrollY;
+    setViewBook(null); setViewUserId(id);
+    navPush({ tab: tabRef.current, user: id });
+  }, []);
   // שמירת מיקום הגלילה: כשסוגרים דף ספר/משתמש חוזרים לאותו מקום ברשימה
   const overlayOpen = !!(viewBook || viewUserId);
   const overlayRef = useRef(overlayOpen); overlayRef.current = overlayOpen;
   const listY = useRef(0);
   useEffect(() => {
-    const onScroll = () => { if (!overlayRef.current) listY.current = window.scrollY; };
+    try { window.history.scrollRestoration = "manual"; } catch {}
+    const onScroll = () => { if (!overlayRef.current && !wasOpen.current) listY.current = window.scrollY; };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -2209,7 +2262,7 @@ export default function App() {
   // חיבור שפג: חזרה למסך הכניסה
   const resetUi = () => {
     setEditBio(false); setShowSettings(false); setShowContact(false); setMenuOpen(false);
-    setViewBook(null); setEditBook(null); setViewUserId(null); setTab("search");
+    setViewBook(null); setEditBook(null); setViewUserId(null); setTab("search"); navReplace({ tab: "search" });
     setPendingContact(null); setOwnerPending(null); setWishMatches([]); setMyBooks([]);
   };
   useEffect(() => {
@@ -2234,22 +2287,27 @@ export default function App() {
     api.get(`/api/books/${encodeURIComponent(id)}`).then(b => b?.id && setViewBook(b)).catch(() => toast_("הספר לא נמצא", "warn"));
   }, [screen, viewBookId]);
 
-  // כפתור חזרה של הטלפון
+  // כפתור חזרה / קדימה: קודם סוגרים חלון פתוח, אחרת מסנכרנים את המסך לכתובת
+  const booksRef = useRef([]); booksRef.current = books;
+  const myBooksRef = useRef([]); myBooksRef.current = myBooks;
   useEffect(() => {
-    const hasState = viewBook || editBook || showAbout || menuOpen || tab !== "search";
-    if (hasState) {
-      window.history.pushState(null, "", window.location.href);
-    }
-    const handleBack = () => {
-      if (menuOpen) { setMenuOpen(false); }
-      else if (showAbout) { setShowAbout(false); }
-      else if (viewBook) { setViewBook(null); }
-      else if (editBook) { setEditBook(null); }
-      else if (tab !== "search") { setTab("search"); }
+    const onPop = () => {
+      if (navIgnore.n) { navIgnore.n--; return; }
+      if (ovStack.length) { ovStack.pop().close(); return; }
+      const p = new URLSearchParams(window.location.search);
+      setTab(p.get("tab") || "search");
+      setViewUserId(p.get("user") || null);
+      const bid = p.get("book");
+      if (!bid) { setViewBook(null); return; }
+      const known = [...booksRef.current, ...myBooksRef.current].find(b => String(b.id) === bid);
+      if (known) setViewBook(known);
+      else api.get(`/api/books/${encodeURIComponent(bid)}`).then(b => setViewBook(b?.id ? b : null)).catch(() => setViewBook(null));
     };
-    window.addEventListener("popstate", handleBack);
-    return () => window.removeEventListener("popstate", handleBack);
-  }, [tab, viewBook, editBook, showAbout, menuOpen]);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  useBackClose(showWishModal, () => setShowWishModal(false));
+  useBackClose(editBio, () => setEditBio(false));
 
   const handleAuth = (u, token, welcome) => {
     session.save(u, token); setUser(u); setScreen("app"); setRegPrefill(null);
@@ -2365,8 +2423,11 @@ export default function App() {
   const genreCounts = books.reduce((acc,b) => { if (b.genre) acc[b.genre] = (acc[b.genre]||0) + 1; return acc; }, {});
   const genreList = GENRES.filter(([g]) => genreCounts[g]);
   const clearFilters = () => { setSearch(""); setModeFilter("all"); setGenreFilter("all"); };
+  tabRef.current = tab;
   const goTab = id => {
-    setTab(id); navigate(`?tab=${id}`); window.scrollTo({top:0});
+    if (id === tab && !viewBook && !viewUserId) { window.scrollTo({top:0, behavior:"smooth"}); return; }
+    setViewBook(null); setViewUserId(null); setTab(id); tabRef.current = id;
+    navPush({ tab: id }); window.scrollTo({top:0});
     if (id === "add") api.track("add_start");
   };
   const onAvatarFile = async e => {
@@ -2400,12 +2461,12 @@ export default function App() {
       <style>{CSS}</style>
 
       {editBook && <EditDrawer book={editBook} onSave={saveEdit} onDelete={deleteBook} onCancel={()=>setEditBook(null)} toast_={toast_}/>}
-      {viewUserId && <UserPage userId={viewUserId} me={user} onClose={()=>{setViewUserId(null);navigate("/");}} onViewBook={b=>{setViewUserId(null);openBook(b);}} favs={favIds} onFav={toggleFav}/>}
-      {viewBook && <BookPage book={viewBook} onClose={()=>setViewBook(null)} isGuest={isGuest} onGuest={onGuestAction} user={user} toast_={toast_}
+      {viewUserId && <UserPage userId={viewUserId} me={user} onClose={closePage} onViewBook={openBook} favs={favIds} onFav={toggleFav}/>}
+      {viewBook && <BookPage book={viewBook} onClose={closePage} isGuest={isGuest} onGuest={onGuestAction} user={user} toast_={toast_}
         fav={favIds.has(viewBook.id)} onFav={()=>toggleFav(viewBook)}
         more={books.filter(b=>b.ownerid&&b.ownerid===viewBook.ownerid&&b.id!==viewBook.id).slice(0,10)}
-        onOpenBook={b=>setViewBook(b)}
-        onBookUpdated={()=>{loadBooks(true);loadMyBooks();}} onContactMade={checkPendingSoon} onViewUser={id=>{setViewBook(null);setViewUserId(id);navigate(`?user=${id}`);}}/>}
+        onOpenBook={openBook}
+        onBookUpdated={()=>{loadBooks(true);loadMyBooks();}} onContactMade={checkPendingSoon} onViewUser={openUser}/>}
 
       {/* Header */}
       <header style={{position:"sticky",top:0,zIndex:60,background:"rgba(246,242,234,.95)",backdropFilter:"saturate(1.3) blur(12px)",WebkitBackdropFilter:"saturate(1.3) blur(12px)",paddingTop:"env(safe-area-inset-top)",borderBottom:`1px solid ${C.border}`}}>
@@ -2607,7 +2668,7 @@ export default function App() {
                   ))}
                 </div>
                 <div style={{display:"flex",gap:8,marginTop:12}}>
-                  <button className="press" onClick={()=>setViewUserId(user.id)} style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:6,minHeight:44,borderRadius:12,border:`1px solid ${C.border}`,background:C.paper,fontSize:14,fontWeight:600,color:C.ink,cursor:"pointer"}}><Icon name="eye" size={17}/>הפרופיל הציבורי</button>
+                  <button className="press" onClick={()=>openUser(user.id)} style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:6,minHeight:44,borderRadius:12,border:`1px solid ${C.border}`,background:C.paper,fontSize:14,fontWeight:600,color:C.ink,cursor:"pointer"}}><Icon name="eye" size={17}/>הפרופיל הציבורי</button>
                   <button className="press" onClick={()=>setShowSettings(true)} style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:6,minHeight:44,borderRadius:12,border:`1px solid ${C.border}`,background:C.paper,fontSize:14,fontWeight:600,color:C.ink,cursor:"pointer"}}><Icon name="settings" size={17}/>פרטים והגדרות</button>
                 </div>
 
@@ -2735,7 +2796,7 @@ export default function App() {
             </div>
             {wishMatches.slice(0,2).map(m=>(
               <div key={m.wish.id} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,padding:"6px 0"}}>
-                <button onClick={()=>{setViewBook(m.books[0]);}} style={{background:"none",border:"none",textAlign:"right",cursor:"pointer",color:C.ink,fontSize:14,fontWeight:600,padding:0,flex:1}}>{m.books[0].title} <span style={{color:C.muted,fontWeight:400,fontSize:12}}>· {m.books[0].ownername}</span></button>
+                <button onClick={()=>{openBook(m.books[0]);}} style={{background:"none",border:"none",textAlign:"right",cursor:"pointer",color:C.ink,fontSize:14,fontWeight:600,padding:0,flex:1}}>{m.books[0].title} <span style={{color:C.muted,fontWeight:400,fontSize:12}}>· {m.books[0].ownername}</span></button>
                 <button onClick={async()=>{try{await api.del(`/api/wishlist/${m.wish.id}`);}catch{}setWishMatches(p=>p.filter(x=>x.wish.id!==m.wish.id));}} style={{background:C.bg,border:"none",borderRadius:8,padding:"5px 10px",fontSize:12,color:C.muted,cursor:"pointer",whiteSpace:"nowrap"}}>הבנתי</button>
               </div>
             ))}
@@ -3232,7 +3293,9 @@ function BookPage({ book, onClose, isGuest, onGuest, user, onBookUpdated, onCont
   const [partial, setPartial] = useState(null);  // כרכים שעברו הלאה (אצל המפרסם)
   const set = setOf(book);
   const scrollRef = useRef(null);
-  const dref = useDialog(onClose);
+  const dref = useDialog(onClose, { history: false });
+  useBackClose(showPhoto, () => setShowPhoto(false));
+  useBackClose(showCloseDeal, () => setShowCloseDeal(false));
   const isOwner = !!user?.id && String(book.ownerid)===String(user?.id);
   const canContact = book.avail && !isGuest && !!user?.id && !isOwner;
   const src = book.thumbnail || book.frontimg;
@@ -3460,6 +3523,7 @@ function kmLabel(book, user) {
 
 // ── עריכה/מחיקה ────────────────────────────────────────────
 function EditDrawer({ book, onSave, onDelete, onCancel, toast_ }) {
+  useBackClose(true, onCancel);
   const [f, setF] = useState({
     title:book.title||"", author:book.author||"", publisher:book.publisher||"",
     year:book.year||"", summary:book.summary||"", condition:book.condition||"",
