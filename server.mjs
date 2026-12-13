@@ -889,7 +889,9 @@ const BOOK_COLS = `b.id,b.title,b.author,b.publisher,b.year,b.summary,b.conditio
   (NOT COALESCE(b.hidden,false) AND COALESCE(b.thumbnail,'') <> '' AND COALESCE(b.frontimg,'') LIKE 'data:%') AS hasphoto,
   COALESCE(b.hidden,false) AS hidden,
   u.id AS uid, CASE WHEN u.avatar IS NOT NULL AND u.avatar <> '' THEN length(u.avatar) END AS avatarver,
-  CASE WHEN u.avatar LIKE 'http%' THEN u.avatar END AS avatarurl`;
+  CASE WHEN u.avatar LIKE 'http%' THEN u.avatar END AS avatarurl,
+  CASE WHEN u.cover LIKE 'preset:%' THEN u.cover END AS ucoverpreset,
+  CASE WHEN COALESCE(u.cover,'') <> '' AND u.cover NOT LIKE 'preset:%' THEN length(u.cover) END AS ucoverver`;
 
 function publicBook(req, b, coords) {
   const img = b.hasimg ? `${origin(req)}/api/img/book/${b.id}?v=${b.imgver}` : null;
@@ -903,6 +905,7 @@ function publicBook(req, b, coords) {
     thumbnail: thumb, frontimg: img || thumb,
     photo: b.hasphoto ? `${origin(req)}/api/img/book/${b.id}?which=photo&v=${b.imgver}` : null,
     owneravatar: b.avatarurl || (b.avatarver ? `${origin(req)}/api/img/avatar/${b.uid}?v=${b.avatarver}` : null),
+    ownercover: b.ucoverpreset || (b.ucoverver ? `${origin(req)}/api/img/ucover/${b.uid}?v=${b.ucoverver}` : null),
   };
   if (coords && b.lat != null && b.lng != null) {
     const own = req.user && req.user.id === b.ownerid;

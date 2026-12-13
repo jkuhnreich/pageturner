@@ -185,6 +185,65 @@ img{max-width:100%}
 @media (min-width:560px){.grid2{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:900px){.grid2{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 16px}}
 @media (min-width:1200px){.grid2{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* ── עמוד הספר ── */
+.bp-back{position:fixed;inset:0;z-index:500;background:rgba(14,12,8,.5);display:flex;align-items:flex-end;justify-content:center;direction:rtl}
+.bp{outline:none;width:100%;max-width:560px;height:94dvh;background:var(--pt-bg);border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:sheetUp .24s cubic-bezier(.2,.9,.3,1)}
+.bp:focus,.bp:focus-visible{outline:none}
+.bp-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.bp-bar{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;pointer-events:none}
+.bp-bar>*{pointer-events:auto}
+.bp-ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--pt-border);background:var(--pt-surface);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--pt-ink);box-shadow:var(--pt-shadow)}
+.bp-handle{position:absolute;top:5px;left:50%;transform:translateX(-50%);width:36px;height:4px;border-radius:99px;background:#CFC8B9}
+.bp-stage{position:relative;margin-top:-68px;padding:64px 16px 14px;background:#F1E6D3 url(/img/book-bg-m.webp) center bottom/cover no-repeat;text-align:center}
+.bp-stage::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:18px;background:linear-gradient(to bottom,rgba(246,242,234,0),var(--pt-bg));pointer-events:none}
+.bp-cov{position:relative;z-index:1}
+.bp-cov::after{content:"";position:absolute;left:6%;right:6%;bottom:-6px;height:12px;border-radius:50%;background:rgb(60 40 20 / 28%);filter:blur(6px);z-index:-1}
+.bp-tog{position:relative;z-index:1}
+.bp-cov{width:184px;max-width:52vw;aspect-ratio:2/3;margin:0 auto;border-radius:12px;background:#E7E1D5;box-shadow:6px 10px 22px rgb(60 40 20 / 22%),0 2px 4px rgb(30 45 61 / 12%)}
+.bp-tog{display:inline-flex;gap:4px;margin-top:16px;padding:3px;border-radius:99px;background:var(--pt-surface);border:1px solid var(--pt-border)}
+.bp-tog button{min-height:44px;padding:0 16px;border-radius:99px;border:none;background:transparent;color:var(--pt-muted);font-size:14px;font-weight:500;cursor:pointer}
+.bp-tog button[aria-pressed=true]{background:#EEF3E8;color:var(--pt-primary);font-weight:600}
+.bp-info{padding:22px 20px 8px}
+.bp-t{font-family:'Playpen Sans Hebrew','Rubik',sans-serif;font-weight:700;font-size:28px;line-height:1.35;color:var(--pt-ink)}
+.bp-au{font-size:16px;color:var(--pt-muted);margin-top:6px}
+.bp-pub{font-size:13px;color:var(--pt-muted);margin-top:4px}
+.bp-deal{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.bp-pr{font-size:26px;font-weight:600;color:var(--pt-primary);line-height:1.2}
+.bp-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.bp-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--pt-surface);border:1px solid var(--pt-border);font-size:13px;color:var(--pt-ink);line-height:1.4}
+.bp-h{font-family:'Playpen Sans Hebrew','Rubik',sans-serif;font-weight:700;font-size:20px;line-height:1.35;color:var(--pt-ink);margin:22px 0 8px}
+.bp-sec-div{border-top:1px solid var(--pt-border);margin-top:22px}
+.bp-sum{font-size:15px;line-height:1.65;color:#34404B;white-space:pre-line}
+.bp-more-btn{background:none;border:none;color:var(--pt-primary);font-weight:600;font-size:14px;cursor:pointer;min-height:44px;padding:0}
+.bp-own{display:block;width:100%;margin-top:26px;padding:0;background:var(--pt-surface);border:1px solid var(--pt-border);border-radius:16px;overflow:hidden;text-align:right;cursor:pointer;color:var(--pt-ink);box-shadow:var(--pt-shadow)}
+.bp-own-ban{display:block;width:100%;aspect-ratio:3/1;object-fit:cover;background:#EADFCB}
+.bp-own-row{display:flex;align-items:center;gap:12px;padding:10px 14px 14px}
+.bp-av{width:56px;height:56px;margin-top:-38px;align-self:flex-start;border-radius:50%;border:3px solid var(--pt-surface);background:#527236;color:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative}
+.bp-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:#EEF3E8;color:var(--pt-primary);font-size:12px;font-weight:600}
+.bp-panel{margin-top:14px;background:var(--pt-surface);border:1px solid var(--pt-border);border-radius:16px;padding:14px;animation:fadeUp .2s ease}
+.bp-opt{min-height:64px;padding:10px 8px;border-radius:12px;border:1px solid var(--pt-border);background:var(--pt-bg);cursor:pointer;font-size:14px;font-weight:600;color:var(--pt-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.bp-more{padding:0 20px 28px}
+.bp-report{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--pt-muted);font-size:13px;cursor:pointer;min-height:44px;padding:0 10px;text-decoration:underline;text-underline-offset:3px}
+.bp-actions{padding:12px 16px calc(12px + env(safe-area-inset-bottom));min-height:72px;border-top:1px solid var(--pt-border);background:var(--pt-surface);display:flex;gap:12px;align-items:center}
+.bp-btn{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;font-size:15px;font-weight:500;cursor:pointer;text-decoration:none;padding:0 14px}
+.bp-wa{background:#15803D;color:#fff;border:none}
+.bp-tel{flex:0 0 52px;padding:0;background:transparent;color:var(--pt-primary);border:1.5px solid var(--pt-primary)}
+.bp-sec{background:transparent;color:var(--pt-ink);border:1px solid var(--pt-control-border)}
+@media (min-width:900px){
+.bp-back{align-items:center;padding:3dvh 24px}
+.bp{max-width:1120px;border-radius:16px;animation:fadeUp .22s ease}
+.bp-handle{display:none}
+.bp-grid{display:grid;grid-template-columns:36% minmax(0,1fr);gap:40px;padding:0 48px;align-items:start}
+.bp-stage{margin:0;border-radius:16px;overflow:hidden;padding:40px 24px 64px;min-height:600px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:sticky;top:72px;background:#F1E6D3 url(/img/book-bg-d.webp) center bottom/cover no-repeat}
+.bp-stage::after{display:none}
+.bp-cov{width:280px;max-width:100%}
+.bp-info{padding:0 0 8px}
+.bp-t{font-size:36px}.bp-au{font-size:18px}.bp-pub{font-size:14px}.bp-pr{font-size:30px}.bp-chip{font-size:14px}
+.bp-h{font-size:24px;margin-top:32px}.bp-sum{font-size:16px}
+.bp-more{padding:0 48px 32px}
+.bp-actions{padding:14px 48px}
+.bp-actions .bp-btn{flex:0 1 320px}
+}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 `;
 
@@ -256,13 +315,13 @@ const WhatsAppGlyph = ({ size = 20, color = "#fff" }) => (
 );
 
 // כריכה: תמונה אמיתית, או כריכה מעוצבת עם שם הספר
-function Cover({ book, radius = 12, titleSize = 15, eager, decorative }) {
+function Cover({ book, radius = 12, titleSize = 15, eager, decorative, fit = "cover" }) {
   const [failed, setFailed] = useState(false);
   const src = book.thumbnail || book.frontimg;
   const color = hashColor(book.id);
   if (src && !failed) return (
     <img src={src} alt={decorative ? "" : book.title} loading={eager?"eager":"lazy"} decoding="async" onError={()=>setFailed(true)}
-      style={{width:"100%",height:"100%",objectFit:"cover",display:"block",borderRadius:radius,background:"#E7E1D5"}}/>
+      style={{width:"100%",height:"100%",objectFit:fit,display:"block",borderRadius:radius,background:"#E7E1D5"}}/>
   );
   return (
     <div aria-hidden={decorative || undefined} style={{width:"100%",height:"100%",borderRadius:radius,background:`linear-gradient(160deg, ${color} 0%, ${color} 45%, #1E2D3D 150%)`,position:"relative",overflow:"hidden",display:"flex",flexDirection:"column",justifyContent:"center",alignItems:"center",textAlign:"center",padding:"22% 12% 14%",color:"#fff"}}>
@@ -2462,7 +2521,7 @@ export default function App() {
 
       {editBook && <EditDrawer book={editBook} onSave={saveEdit} onDelete={deleteBook} onCancel={()=>setEditBook(null)} toast_={toast_}/>}
       {viewUserId && <UserPage userId={viewUserId} me={user} onClose={closePage} onViewBook={openBook} favs={favIds} onFav={toggleFav}/>}
-      {viewBook && <BookPage book={viewBook} onClose={closePage} isGuest={isGuest} onGuest={onGuestAction} user={user} toast_={toast_}
+      {viewBook && <BookPage book={viewBook} onClose={closePage} isGuest={isGuest} onGuest={onGuestAction} onLogin={()=>setScreen("login")} user={user} toast_={toast_}
         fav={favIds.has(viewBook.id)} onFav={()=>toggleFav(viewBook)}
         more={books.filter(b=>b.ownerid&&b.ownerid===viewBook.ownerid&&b.id!==viewBook.id).slice(0,10)}
         onOpenBook={openBook}
@@ -3282,7 +3341,9 @@ function ReportSheet({ book, onClose, toast_ }) {
   );
 }
 
-function BookPage({ book, onClose, isGuest, onGuest, user, onBookUpdated, onContactMade, onViewUser, toast_, fav, onFav, more = [], onOpenBook }) {
+function BookPage({ book, onClose, isGuest, onGuest, onLogin, user, onBookUpdated, onContactMade, onViewUser, toast_, fav, onFav, more = [], onOpenBook }) {
+  const [confirmSt, setConfirmSt] = useState(null);
+  const dealRef = useRef(null);
   const [showCloseDeal, setShowCloseDeal] = useState(false);
   const [closing, setClosing] = useState(false);
   const [phone, setPhone] = useState(null);
@@ -3301,7 +3362,7 @@ function BookPage({ book, onClose, isGuest, onGuest, user, onBookUpdated, onCont
   const src = book.thumbnail || book.frontimg;
   const color = hashColor(book.id);
 
-  useEffect(() => { scrollRef.current?.scrollTo({ top: 0 }); setExpanded(false); setShowCloseDeal(false); setShowPhoto(false); setPick([]); setPartial(null); }, [book.id]);
+  useEffect(() => { scrollRef.current?.scrollTo({ top: 0 }); setExpanded(false); setShowCloseDeal(false); setShowPhoto(false); setPick([]); setPartial(null); setConfirmSt(null); }, [book.id]);
   // מספר הטלפון נטען רק למשתמש מחובר שפתח את דף הספר
   useEffect(() => {
     setPhone(null);
@@ -3354,134 +3415,153 @@ function BookPage({ book, onClose, isGuest, onGuest, user, onBookUpdated, onCont
       (book.mode==="sell" ? "הם עדיין זמינים לרכישה?" : book.mode==="lend" ? "אפשר לשאול אותם?" : book.mode==="swap" ? "תרצה להחליף?" : "הם עדיין זמינים?")
     : `היי ${name}, ראיתי ב-Pageturner את "${book.title}"${set ? " (הסט)" : ""}. ` + (
     book.mode==="sell" ? "הוא עדיין זמין לרכישה?" : book.mode==="lend" ? "אפשר לשאול אותו?" : book.mode==="swap" ? "תרצה להחליף?" : "הוא עדיין זמין למסירה?");
-  const chip = (ic, text) => <span style={{display:"inline-flex",alignItems:"center",gap:5,padding:"6px 11px",borderRadius:99,background:C.bg,fontSize:12.5,color:C.ink,whiteSpace:"nowrap"}}><Icon name={ic} size={14} color={C.muted}/>{text}</span>;
+  const chip = (ic, text) => <span className="bp-chip"><Icon name={ic} size={15} color={C.muted}/>{text}</span>;
   const long = (book.summary||"").length > 220;
+  const owner = { id: book.ownerid, cover: book.ownercover };
+  const ST_LABEL = { sold:"נמכר", lent:"הושאל", swapped:"הוחלף", given:"נמסר" };
+  const openDeal = () => { setShowCloseDeal(x=>!x); setPartial(null); setConfirmSt(null);
+    setTimeout(()=>dealRef.current?.scrollIntoView({ behavior:"smooth", block:"center" }), 60); };
 
   return (
-    <div style={{position:"fixed",inset:0,zIndex:500,background:"rgba(14,12,8,.55)",display:"flex",alignItems:"flex-end",direction:"rtl"}} onClick={e=>e.target===e.currentTarget&&onClose()}>
-      <div ref={dref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={book.title} style={{outline:"none",width:"100%",maxWidth:560,margin:"0 auto",background:"#fff",borderRadius:"26px 26px 0 0",height:"94vh",display:"flex",flexDirection:"column",overflow:"hidden",animation:"sheetUp .32s cubic-bezier(.2,.9,.3,1)"}}>
-        <div ref={scrollRef} style={{flex:1,overflowY:"auto",overscrollBehavior:"contain"}}>
-          {/* כריכה */}
-          <div style={{position:"relative",padding:"18px 18px 22px",background:src?"#1E2D3D":`linear-gradient(160deg, ${color}, #1E2D3D)`,overflow:"hidden"}}>
-            {src && <img src={src} alt="" aria-hidden="true" style={{position:"absolute",inset:-30,width:"calc(100% + 60px)",height:"calc(100% + 60px)",objectFit:"cover",filter:"blur(28px) saturate(1.2)",opacity:.55}}/>}
-            <div style={{position:"absolute",inset:0,background:"linear-gradient(to bottom, rgba(0,0,0,.05), rgba(0,0,0,.25))"}}/>
-            <div style={{position:"relative",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-              <div style={{width:36,height:4,borderRadius:99,background:"rgba(255,255,255,.5)",position:"absolute",top:-10,left:"50%",transform:"translateX(-50%)"}}/>
-              <button onClick={onClose} aria-label="סגירה" style={{width:38,height:38,borderRadius:"50%",border:"none",background:"rgba(255,255,255,.9)",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name="close" size={18} stroke={2.2}/></button>
-              <div style={{display:"flex",gap:8}}>
-                <button onClick={share} aria-label="שיתוף" style={{width:38,height:38,borderRadius:"50%",border:"none",background:"rgba(255,255,255,.9)",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}><Icon name="share" size={18}/></button>
-                {!isOwner && <HeartButton active={fav} onToggle={onFav} size={38} floating/>}
-              </div>
+    <div className="bp-back" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div ref={dref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={book.title} className="bp">
+        <div ref={scrollRef} className="bp-scroll">
+          {/* סרגל ניווט */}
+          <div className="bp-bar">
+            <span className="bp-handle" aria-hidden="true"/>
+            <button onClick={onClose} aria-label="סגירה" className="bp-ib"><Icon name="close" size={22} stroke={1.8}/></button>
+            <div style={{display:"flex",gap:8}}>
+              <button onClick={share} aria-label="שיתוף הספר" className="bp-ib"><Icon name="share" size={22}/></button>
+              {!isOwner && <HeartButton active={fav} onToggle={onFav} size={44} floating label={book.title}/>}
             </div>
-            <div style={{position:"relative",width:showPhoto?220:150,aspectRatio:showPhoto?"3/4":"2/3",margin:"6px auto 0",borderRadius:12,boxShadow:"0 18px 40px rgba(0,0,0,.45)",filter:book.avail===false?"grayscale(.6)":"none",transition:"width .25s ease"}}>
-              <Cover key={showPhoto?"p":"c"} book={showPhoto?{...book,thumbnail:book.photo}:book} radius={12} titleSize={17} eager/>
-            </div>
-            {book.photo && (
-              <div style={{position:"relative",display:"flex",justifyContent:"center",gap:4,marginTop:14}}>
-                <div style={{display:"flex",background:"rgba(0,0,0,.35)",borderRadius:99,padding:3,backdropFilter:"blur(6px)"}}>
-                  {[[false,"כריכה"],[true,"צילום העותק"]].map(([v,l])=>(
-                    <button key={l} onClick={()=>setShowPhoto(v)} aria-pressed={showPhoto===v}
-                      style={{padding:"6px 13px",borderRadius:99,border:"none",cursor:"pointer",fontSize:12.5,fontWeight:700,background:showPhoto===v?"#fff":"transparent",color:showPhoto===v?C.ink:"#fff"}}>{l}</button>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
 
-          <div style={{padding:"18px 20px 24px"}}>
-            <div style={{textAlign:"center"}}>
-              <h1 style={{fontFamily:HEAD,fontSize:27,fontWeight:700,lineHeight:1.15,color:C.ink}}>{book.title}</h1>
-              {book.author && <div style={{fontSize:15,color:C.muted,marginTop:6}}>{book.author}</div>}
-              {(book.publisher||book.year) && <div style={{fontSize:12.5,color:C.muted,marginTop:3}}>{[book.publisher,book.year].filter(Boolean).join(" · ")}</div>}
-              <div style={{display:"flex",justifyContent:"center",alignItems:"center",gap:10,marginTop:14}}>
+          <div className="bp-grid">
+            {/* כריכה על רקע צילומי */}
+            <div className="bp-stage">
+              <div className="bp-cov" style={{filter:book.avail===false?"grayscale(.6)":"none"}}>
+                <Cover key={showPhoto?"p":"c"} book={showPhoto?{...book,thumbnail:book.photo}:book} radius={12} titleSize={18} eager fit="contain"/>
+              </div>
+              {book.photo && (
+                <div className="bp-tog" role="group" aria-label="תצוגת תמונה">
+                  {[[false,"כריכה"],[true,"צילום העותק"]].map(([v,l])=>(
+                    <button key={l} onClick={()=>setShowPhoto(v)} aria-pressed={showPhoto===v}>{l}</button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="bp-info">
+              <h1 className="bp-t">{book.title}</h1>
+              {book.author && <div className="bp-au">{book.author}</div>}
+              {(book.publisher||book.year) && <div className="bp-pub">{[book.publisher,book.year].filter(Boolean).join(" · ")}</div>}
+              <div className="bp-deal">
                 <ModeBadge mode={book.mode}/>
-                {(book.mode==="sell"||book.mode==="give") && <span style={{fontSize:20,fontWeight:800,color:C.ink}}>{priceLine(book)}</span>}
+                {(book.mode==="sell"||book.mode==="give") && <span className="bp-pr">{priceLine(book)}</span>}
               </div>
-            </div>
 
-            {!book.avail && <div style={{marginTop:16,textAlign:"center",padding:"11px",background:C.redL,borderRadius:12,color:C.red,fontWeight:700,fontSize:13}}>הספר כבר לא זמין</div>}
+              {!book.avail && <div role="status" style={{marginTop:16,padding:"12px 14px",background:C.redL,borderRadius:12,color:C.red,fontWeight:600,fontSize:14}}>הספר כבר לא זמין</div>}
 
-            <div style={{display:"flex",gap:7,flexWrap:"wrap",justifyContent:"center",marginTop:16}}>
-              {book.condition && chip("sparkle", book.condition)}
-              {book.km!=null&&!isNaN(book.km) && chip("pin", kmLabel(book,user))}
-              {book.city && chip("home", book.city)}
-              {book.genre && chip((GENRES.find(g=>g[0]===book.genre)||[])[1]||"novel", book.genre==="אחר"&&book.genreother ? book.genreother : book.genre)}
-              {book.mode==="lend"&&book.lenduntil && chip("loop", `להחזיר עד ${new Date(book.lenduntil).toLocaleDateString("he-IL")}`)}
-              {book.mode==="swap"&&book.swapfor && chip("swap", `מחפש: ${book.swapfor}`)}
-              {set && chip("volumes", `${set.have.length === set.n ? "סט מלא" : "סט חלקי"} · ${set.have.length} מתוך ${set.n} כרכים`)}
-              {set?.single && book.mode==="sell" && set.each && book.price ? chip("tag", `₪${set.each} לכרך בודד`) : null}
-            </div>
-
-            {set && <div style={{marginTop:20}}>
-              <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:8}}>
-                <div style={{fontSize:13,fontWeight:700,color:C.muted}}>כרכים בסט</div>
-                {canContact && set.single && <button onClick={()=>setPick(p=>p.length?[]:[...set.have])} style={{background:"none",border:"none",color:C.accent,fontSize:12.5,fontWeight:700,cursor:"pointer"}}>{pick.length?"ניקוי בחירה":"בחירת הכל"}</button>}
+              <div className="bp-chips">
+                {book.condition && chip("sparkle", book.condition)}
+                {book.km!=null&&!isNaN(book.km) && chip("pin", kmLabel(book,user))}
+                {book.city && chip("home", book.city)}
+                {book.genre && chip((GENRES.find(g=>g[0]===book.genre)||[])[1]||"novel", book.genre==="אחר"&&book.genreother ? book.genreother : book.genre)}
+                {book.mode==="lend"&&book.lenduntil && chip("loop", `להחזיר עד ${new Date(book.lenduntil).toLocaleDateString("he-IL")}`)}
+                {book.mode==="swap"&&book.swapfor && chip("swap", `מחפש: ${book.swapfor}`)}
+                {set && chip("volumes", `${set.have.length === set.n ? "סט מלא" : "סט חלקי"} · ${set.have.length} מתוך ${set.n} כרכים`)}
+                {set?.single && book.mode==="sell" && set.each && book.price ? chip("tag", `₪${set.each} לכרך בודד`) : null}
               </div>
-              <VolumeGrid n={set.n} style={set.style} have={set.have} dimMissing
-                picked={canContact && set.single ? pick : undefined}
-                onToggle={canContact && set.single ? (i=>setPick(p=>p.includes(i)?p.filter(x=>x!==i):[...p,i].sort((a,b)=>a-b))) : undefined}/>
-              <div style={{fontSize:12.5,color:C.muted,marginTop:8,lineHeight:1.6}}>
-                {canContact && set.single
-                  ? (somePicked ? `נבחרו ${pick.length} כרכים${pickPrice?` · ₪${pickPrice}`:""} — ההודעה למפרסם תכלול אותם` : "אפשר לבחור כרכים בודדים, או לפנות על כל הסט")
-                  : set.single ? "אפשר לקחת גם כרכים בודדים" : "הסט נמסר כיחידה אחת"}
-              </div>
-            </div>}
 
-            {book.summary && <div style={{marginTop:20}}>
-              <div style={{fontSize:13,fontWeight:700,color:C.muted,marginBottom:6}}>על הספר</div>
-              <div className={expanded||!long?"":"clamp4"} style={{fontSize:15,color:"#34404B",lineHeight:1.75}}>{book.summary}</div>
-              {long && <button onClick={()=>setExpanded(x=>!x)} style={{background:"none",border:"none",color:C.accent,fontWeight:700,fontSize:13.5,cursor:"pointer",padding:"6px 0"}}>{expanded?"פחות":"קרא עוד"}</button>}
-            </div>}
+              {set && <div className="bp-sec-div">
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline"}}>
+                  <h2 className="bp-h">כרכים בסט</h2>
+                  {canContact && set.single && <button onClick={()=>setPick(p=>p.length?[]:[...set.have])} className="bp-more-btn">{pick.length?"ניקוי בחירה":"בחירת הכל"}</button>}
+                </div>
+                <VolumeGrid n={set.n} style={set.style} have={set.have} dimMissing
+                  picked={canContact && set.single ? pick : undefined}
+                  onToggle={canContact && set.single ? (i=>setPick(p=>p.includes(i)?p.filter(x=>x!==i):[...p,i].sort((a,b)=>a-b))) : undefined}/>
+                <div style={{fontSize:13,color:C.muted,marginTop:8,lineHeight:1.6}}>
+                  {canContact && set.single
+                    ? (somePicked ? `נבחרו ${pick.length} כרכים${pickPrice?` · ₪${pickPrice}`:""} — ההודעה למפרסם תכלול אותם` : "אפשר לבחור כרכים בודדים, או לפנות על כל הסט")
+                    : set.single ? "אפשר לקחת גם כרכים בודדים" : "הסט נמסר כיחידה אחת"}
+                </div>
+              </div>}
 
-            <button className="press" onClick={()=>book.ownerid&&onViewUser&&onViewUser(book.ownerid)} style={{width:"100%",display:"flex",alignItems:"center",gap:12,background:C.paper,border:`1px solid ${C.border}`,borderRadius:16,padding:"12px 14px",marginTop:20,cursor:book.ownerid?"pointer":"default",textAlign:"right"}}>
-              <div style={{width:44,height:44,borderRadius:"50%",background:`linear-gradient(135deg,#6B8F47,#2F4858)`,overflow:"hidden",display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:800,fontSize:18,flexShrink:0}}>
-                {book.owneravatar ? <img src={book.owneravatar} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/> : <Icon name="user" size={24} stroke={1.9}/>}
-              </div>
-              <div style={{flex:1,minWidth:0}}>
-                <div style={{fontSize:12,color:C.muted}}>{isOwner?"זה הספר שלך":"מפרסם/ת"}</div>
-                <div className="clamp1" style={{fontSize:15.5,fontWeight:700,color:C.ink}}>{name||"משתמש"}</div>
-              </div>
-              {book.ownerid && <span style={{display:"flex",alignItems:"center",gap:2,fontSize:13,color:C.accent,fontWeight:600}}>למדף<Icon name="forward" size={16} stroke={2.2}/></span>}
-            </button>
+              {book.summary && <div className="bp-sec-div">
+                <h2 className="bp-h">על הספר</h2>
+                <div className={"bp-sum " + (expanded||!long?"":"clamp4")}>{book.summary}</div>
+                {long && <button onClick={()=>setExpanded(x=>!x)} className="bp-more-btn" aria-expanded={expanded}>{expanded?"הצג פחות":"קרא עוד"}</button>}
+              </div>}
 
-            {isOwner && !book.dealstatus && <div style={{marginTop:14}}>
-              <div style={{display:"flex",gap:8}}>
-                <button className="press" onClick={()=>{onClose();setTimeout(()=>document.dispatchEvent(new CustomEvent("editBook",{detail:book})),100);}} style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:6,padding:"12px",borderRadius:13,border:`1px solid ${C.border}`,background:"#fff",fontSize:14,cursor:"pointer",color:C.ink,fontWeight:600}}><Icon name="pencil" size={17}/>עריכה</button>
-                {book.avail && <button className="press" onClick={()=>{setShowCloseDeal(x=>!x);setPartial(null);}} style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:6,padding:"12px",borderRadius:13,border:"none",background:C.ink,fontSize:14,cursor:"pointer",color:"#fff",fontWeight:600}}><Icon name="check" size={17} stroke={2.3}/>הספר עבר הלאה</button>}
-              </div>
-              {showCloseDeal && set && set.have.length > 1 && <div style={{marginTop:10,background:C.bg,borderRadius:16,padding:"14px",animation:"fadeUp .2s ease"}}>
+              {/* כרטיס המפרסם – תצוגה מקדימה של המדף */}
+              <button className="bp-own press" onClick={()=>book.ownerid&&onViewUser&&onViewUser(book.ownerid)} disabled={!book.ownerid}
+                aria-label={isOwner ? "המדף שלי" : `המדף של ${name||"המפרסם"}`}>
+                <img className="bp-own-ban" src={coverSrc(owner)} alt="" loading="lazy" onError={e=>{e.currentTarget.src=coverSrc({id:book.ownerid});}}/>
+                <div className="bp-own-row">
+                  <div className="bp-av">
+                    {book.owneravatar ? <img src={book.owneravatar} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/> : <Icon name="user" size={26} stroke={1.9} color="#fff"/>}
+                  </div>
+                  <div style={{flex:1,minWidth:0}}>
+                    <div style={{fontSize:13,color:C.muted}}>{isOwner?"זה הספר שלך":"מפרסם/ת"}</div>
+                    <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+                      <span className="clamp1" style={{fontSize:16,fontWeight:500}}>{name||"משתמש"}</span>
+                      {book.partner && <span className="bp-tag"><Icon name="shelf" size={13} stroke={1.8}/>חנות שותפה</span>}
+                    </div>
+                    {book.city && <div style={{fontSize:13,color:C.muted}}>{book.city}</div>}
+                  </div>
+                  {book.ownerid && <span style={{display:"inline-flex",alignItems:"center",gap:6,minHeight:40,padding:"0 14px",borderRadius:12,border:`1.5px solid ${C.accent}`,fontSize:14,color:C.accent,fontWeight:600,flexShrink:0}}><Icon name="shelf" size={17}/>למדף</span>}
+                </div>
+              </button>
+
+              {/* בעלים: הספר עבר הלאה */}
+              <div ref={dealRef}>
+              {isOwner && !book.dealstatus && showCloseDeal && set && set.have.length > 1 && <div className="bp-panel">
                 {partial === null
                   ? <div style={{display:"flex",gap:8}}>
-                      <button className="press" onClick={()=>setPartial([])} style={{flex:1,padding:"11px 6px",borderRadius:12,border:`1px solid ${C.border}`,background:"#fff",cursor:"pointer",fontSize:13,fontWeight:700,color:C.ink}}>רק חלק מהכרכים</button>
-                      <button className="press" onClick={()=>setPartial(false)} style={{flex:1,padding:"11px 6px",borderRadius:12,border:`1px solid ${C.border}`,background:"#fff",cursor:"pointer",fontSize:13,fontWeight:700,color:C.ink}}>כל הסט</button>
+                      <button className="bp-opt press" style={{flex:1,minHeight:48}} onClick={()=>setPartial([])}>רק חלק מהכרכים</button>
+                      <button className="bp-opt press" style={{flex:1,minHeight:48}} onClick={()=>setPartial(false)}>כל הסט</button>
                     </div>
                   : partial && <>
-                      <div style={{fontSize:14,fontWeight:700,color:C.ink,marginBottom:10,textAlign:"center"}}>אילו כרכים עברו הלאה?</div>
+                      <div style={{fontSize:15,fontWeight:600,marginBottom:10,textAlign:"center"}}>אילו כרכים עברו הלאה?</div>
                       <VolumeGrid n={set.n} style={set.style} have={set.have} dimMissing picked={partial} onToggle={i=>setPartial(p=>p.includes(i)?p.filter(x=>x!==i):[...p,i])}/>
                       <Btn onClick={closePartial} disabled={closing||!partial.length} style={{width:"100%",marginTop:12}}>{partial.length?`עדכון · ${partial.length} כרכים יורדו מהמדף`:"סמנו כרכים"}</Btn>
                     </>}
               </div>}
-              {showCloseDeal && (!set || set.have.length < 2 || partial === false) && <div style={{marginTop:10,background:C.bg,borderRadius:16,padding:"14px",animation:"fadeUp .2s ease"}}>
-                <div style={{fontSize:14,fontWeight:700,color:C.ink,marginBottom:10,textAlign:"center"}}>{set?"מה קרה עם הסט?":"מה קרה עם הספר?"}</div>
-                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
-                  {[{s:"sold",ic:"tag",t:"נמכר"},{s:"lent",ic:"loop",t:"הושאל"},{s:"swapped",ic:"swap",t:"הוחלף"},{s:"given",ic:"gift",t:"נמסר"}].map(o=>(
-                    <button key={o.s} className="press" onClick={()=>closeDeal(o.s)} disabled={closing} style={{padding:"12px 8px",borderRadius:12,border:`1px solid ${C.border}`,background:"#fff",cursor:"pointer",fontSize:13,fontWeight:700,color:C.ink,display:"flex",flexDirection:"column",alignItems:"center",gap:5}}>
-                      <Icon name={o.ic} size={22}/>{o.t}
-                    </button>
-                  ))}
-                </div>
+              {isOwner && !book.dealstatus && showCloseDeal && (!set || set.have.length < 2 || partial === false) && <div className="bp-panel">
+                {confirmSt
+                  ? <>
+                      <div style={{fontSize:15,fontWeight:600,textAlign:"center",lineHeight:1.5}}>לסמן ש{set?"הסט":"הספר"} {ST_LABEL[confirmSt]}?</div>
+                      <div style={{fontSize:13,color:C.muted,textAlign:"center",marginTop:4}}>{set?"הוא":"הספר"} ירד מהמדף ולא יופיע יותר בחיפוש.</div>
+                      <div style={{display:"flex",gap:8,marginTop:12}}>
+                        <button className="bp-btn bp-sec" onClick={()=>setConfirmSt(null)} disabled={closing}>ביטול</button>
+                        <button className="bp-btn btn-p" onClick={()=>closeDeal(confirmSt)} disabled={closing}>כן, לעדכן</button>
+                      </div>
+                    </>
+                  : <>
+                      <div style={{fontSize:15,fontWeight:600,marginBottom:10,textAlign:"center"}}>{set?"מה קרה עם הסט?":"מה קרה עם הספר?"}</div>
+                      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+                        {[{s:"sold",ic:"tag",t:"נמכר"},{s:"lent",ic:"loop",t:"הושאל"},{s:"swapped",ic:"swap",t:"הוחלף"},{s:"given",ic:"gift",t:"נמסר"}].map(o=>(
+                          <button key={o.s} className="bp-opt press" onClick={()=>setConfirmSt(o.s)} disabled={closing}><Icon name={o.ic} size={22}/>{o.t}</button>
+                        ))}
+                      </div>
+                    </>}
               </div>}
-            </div>}
+              </div>
 
+              {isOwner && book.hidden && <div role="status" style={{marginTop:18,background:C.redL,color:C.red,borderRadius:12,padding:"12px 14px",fontSize:13,lineHeight:1.6}}>
+                המודעה הוסתרה מהאתר בעקבות דיווחים. אם לדעתך זו טעות, אפשר לפנות אלינו דרך "צור קשר" בתפריט.
+              </div>}
+            </div>
+          </div>
+
+          <div className="bp-more">
             {more.length>0 && <>
-              <SectionHead title={`עוד מהמדף של ${name||"המפרסם"}`}/>
+              <SectionHead title={`עוד מהמדף של ${name||"המפרסם"}`} action={book.ownerid&&onViewUser?"לכל המדף":null} onAction={()=>onViewUser(book.ownerid)}/>
               <Rail books={more} onOpen={onOpenBook} user={user} w={112}/>
             </>}
-            {isOwner && book.hidden && <div role="status" style={{marginTop:18,background:C.redL,color:C.red,borderRadius:12,padding:"12px 14px",fontSize:13,lineHeight:1.6}}>
-              המודעה הוסתרה מהאתר בעקבות דיווחים. אם לדעתך זו טעות, אפשר לפנות אלינו דרך "צור קשר" בתפריט.
-            </div>}
-            {!isOwner && <div style={{textAlign:"center",marginTop:22}}>
-              <button onClick={()=> (isGuest||!user?.id) ? onGuest() : setReporting(true)} style={{display:"inline-flex",alignItems:"center",gap:6,background:"none",border:"none",color:C.muted,fontSize:13,cursor:"pointer",padding:"8px 10px",textDecoration:"underline",textUnderlineOffset:3}}>
+            {!isOwner && <div style={{textAlign:"center",marginTop:18}}>
+              <button onClick={()=> (isGuest||!user?.id) ? onGuest() : setReporting(true)} className="bp-report">
                 <Icon name="flag" size={15}/>דיווח על מודעה לא הולמת
               </button>
             </div>}
@@ -3489,25 +3569,32 @@ function BookPage({ book, onClose, isGuest, onGuest, user, onBookUpdated, onCont
         </div>
         {reporting && <ReportSheet book={book} onClose={()=>setReporting(false)} toast_={toast_}/>}
 
-        {/* פעולה ראשית */}
+        {/* סרגל פעולות */}
+        {isOwner && !book.dealstatus && (
+          <div className="bp-actions">
+            <button className="bp-btn bp-sec press" onClick={()=>{onClose();setTimeout(()=>document.dispatchEvent(new CustomEvent("editBook",{detail:book})),100);}}><Icon name="pencil" size={18}/>עריכה</button>
+            {book.avail && <button className="bp-btn btn-p press" onClick={openDeal} aria-expanded={showCloseDeal}><Icon name="check" size={18} stroke={2.2}/>הספר עבר הלאה</button>}
+          </div>
+        )}
         {book.avail && !isOwner && (
-          <div style={{padding:"12px 16px calc(12px + env(safe-area-inset-bottom))",borderTop:`1px solid ${C.border}`,background:"#fff",display:"flex",gap:10}}>
+          <div className="bp-actions" style={(isGuest || !user?.id) ? {flexDirection:"column",gap:4,alignItems:"stretch"} : undefined}>
             {isGuest || !user?.id
-              ? <Btn variant="accent" onClick={onGuest} style={{flex:1,padding:"15px",fontSize:15,borderRadius:14}}>הירשמו כדי לפנות למפרסם</Btn>
+              ? <>
+                  <button className="bp-btn btn-p press" onClick={onGuest}>הירשמו כדי לפנות למפרסם</button>
+                  <button className="bp-more-btn" style={{alignSelf:"center",minHeight:36,fontSize:13.5}} onClick={onLogin||onGuest}>כבר רשומים? התחברו</button>
+                </>
               : phone === null
-                ? <div className="skel" style={{flex:1,height:50,borderRadius:14}}/>
+                ? <div className="skel" style={{flex:1,height:48,borderRadius:12}}/>
                 : phone
                   ? <>
-                      <a href={`https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}`} target="_blank" rel="noreferrer" onClick={()=>recordContact("whatsapp")} className="press"
-                        style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:9,padding:"14px",borderRadius:14,background:"#15803D",color:"#fff",textDecoration:"none",fontSize:15.5,fontWeight:700,boxShadow:"0 6px 16px rgba(34,179,94,.3)"}}>
+                      <a href={`https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}`} target="_blank" rel="noreferrer" onClick={()=>recordContact("whatsapp")} className="bp-btn bp-wa press">
                         <WhatsAppGlyph size={20}/>הודעה בוואטסאפ
                       </a>
-                      <a href={`tel:${phone}`} aria-label="שיחת טלפון" onClick={()=>recordContact("phone")} className="press"
-                        style={{width:54,display:"flex",alignItems:"center",justifyContent:"center",borderRadius:14,background:C.bg,color:C.ink,border:`1px solid ${C.border}`}}>
+                      <a href={`tel:${phone}`} aria-label="שיחת טלפון למפרסם" onClick={()=>recordContact("phone")} className="bp-btn bp-tel press">
                         <Icon name="phone" size={21}/>
                       </a>
                     </>
-                  : <div style={{flex:1,textAlign:"center",padding:"14px",background:C.bg,borderRadius:14,color:C.muted,fontSize:13}}>אין למפרסם מספר טלפון זמין כרגע</div>}
+                  : <div style={{flex:1,textAlign:"center",padding:"12px",background:C.bg,borderRadius:12,color:C.muted,fontSize:13}}>אין למפרסם מספר טלפון זמין כרגע</div>}
           </div>
         )}
       </div>
