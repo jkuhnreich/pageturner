@@ -769,11 +769,11 @@ RULES:
 - isbn: look for barcode area, find 13-digit number starting with 978 or 979
 - publisher: look for publisher name/logo anywhere
 - year: look for copyright symbol © followed by year
-- summary: the main descriptive text/blurb about the book
+- summary: read the blurb about the book, then write a NEW short summary of it IN YOUR OWN WORDS, in the same language as the blurb (usually Hebrew). 2–3 sentences, at most 300 characters. Convey what the book is about (premise, main character, theme) without copying sentences or distinctive phrases from the cover — do not quote, do not reproduce the original wording, and leave out review quotes and praise ("רב מכר", "מרתק", critics' lines). Neutral, informative tone.
 - price: any price in any currency
 - genre: the best fitting category, EXACTLY one of: ${GENRE_LIST.join(" | ")} (or "" if unclear)
 Leave "" if not clearly visible.
-FORMAT: inside values, write Hebrew abbreviations with the Hebrew gershayim ״ and geresh ׳ (e.g. צה״ל, ד״ר, צ׳ודרון) — never a plain " character. Keep the summary under 900 characters. Return ONLY raw JSON, no code fences, no other text:
+FORMAT: inside values, write Hebrew abbreviations with the Hebrew gershayim ״ and geresh ׳ (e.g. צה״ל, ד״ר, צ׳ודרון) — never a plain " character. Keep the summary under 300 characters and in your own words. Return ONLY raw JSON, no code fences, no other text:
 {"is_book":true,"unsafe":false,"summary":"","isbn":"","publisher":"","year":"","price":"","genre":""}`;
 
 const P_SHELF = `You are an expert at reading book spines on a bookshelf.
@@ -1030,9 +1030,8 @@ app.post("/api/analyze/back", visionGuard, async (req, res) => {
     let data = {};
     try { data = parseJ(raw); } catch {
       console.error("back: unparseable answer:", String(raw).slice(0, 300));
-      // לא מכניסים טקסט טכני לשדה התקציר
-      const plain = stripFences(raw);
-      data = /^[{\[]/.test(plain) ? {} : { summary: plain };
+      // לא מכניסים טקסט גולמי לשדה התקציר: הוא עלול להיות העתקה של הטקסט מהכריכה (זכויות יוצרים)
+      data = {};
     }
     const gate = imageGate(data);
     if (gate) { track("image_rejected", req.user.id, { reason: gate, at: "scan_back" }); return res.status(422).json({ error: MOD_ERRORS[gate], code: "image_" + gate }); }
@@ -1044,7 +1043,7 @@ app.post("/api/analyze/back", visionGuard, async (req, res) => {
     }
     const communityCover = coverUrl(req, await findCover({ isbn: data.isbn, title: googleData.title, author: googleData.author }));
     res.json({ ok: true, communityCover, data: {
-      summary: data.summary || "", isbn: normIsbn(data.isbn) || data.isbn || "", price: data.price || "", genre: GENRE_LIST.includes(data.genre) ? data.genre : "",
+      summary: clip(data.summary || "", 400), isbn: normIsbn(data.isbn) || data.isbn || "", price: data.price || "", genre: GENRE_LIST.includes(data.genre) ? data.genre : "",
       publisher: googleData.publisher || data.publisher || "", year: googleData.year || data.year || "",
       googleTitle: googleData.title || "", googleAuthor: googleData.author || "", thumbnail: googleData.thumbnail || "",
     } });
